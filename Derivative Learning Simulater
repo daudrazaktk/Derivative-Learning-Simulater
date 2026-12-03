@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Universal Derivative Simulator — Interactive Calculus Lab</title>
+  <title>Learn Derivatives from Zero — Interactive Visual Playground</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -14,463 +14,433 @@
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            slate: {
-              850: '#151e2e',
-              900: '#0f172a',
-              950: '#090d16',
-            }
           }
         }
       }
     }
   </script>
   <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border-color: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+    html.dark {
+      --bg-page: #0b1120;
+      --bg-card: #131c31;
+      --bg-subtle: #1e293b;
+      --border-color: #293548;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
     body {
-      background-color: #090d16;
-      color: #f1f5f9;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
       overflow-x: hidden;
     }
-    /* Custom sleek scrollbars */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
-    ::-webkit-scrollbar-track {
-      background: #0f172a;
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
     }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #475569;
-    }
-    /* Custom range slider styling */
+
+    /* Tactile Custom Range Sliders */
     input[type=range] {
       -webkit-appearance: none;
       background: transparent;
     }
     input[type=range]::-webkit-slider-runnable-track {
-      height: 6px;
+      height: 8px;
       border-radius: 999px;
-      background: #1e293b;
-      border: 1px solid #334155;
+      background: #cbd5e1;
+    }
+    html.dark input[type=range]::-webkit-slider-runnable-track {
+      background: #334155;
     }
     input[type=range]::-webkit-slider-thumb {
       -webkit-appearance: none;
-      height: 18px;
-      width: 18px;
+      height: 22px;
+      width: 22px;
       border-radius: 50%;
       margin-top: -7px;
-      cursor: pointer;
-      transition: transform 0.1s ease, box-shadow 0.15s ease;
+      cursor: grab;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      transition: transform 0.12s ease;
     }
-    input[type=range]:hover::-webkit-slider-thumb {
-      transform: scale(1.15);
+    input[type=range]::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(1.18);
     }
     #slider-x::-webkit-slider-thumb {
-      background: #22d3ee;
-      box-shadow: 0 0 10px rgba(34, 211, 238, 0.6);
+      background: #0284c7;
     }
     #slider-h::-webkit-slider-thumb {
-      background: #f59e0b;
-      box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+      background: #d97706;
     }
-    .canvas-container {
+
+    .canvas-wrap {
       position: relative;
       width: 100%;
       touch-action: none;
     }
-    .glass-panel {
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(51, 65, 85, 0.7);
-    }
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 12px rgba(16, 185, 129, 0.35); }
-      50% { box-shadow: 0 0 22px rgba(16, 185, 129, 0.7); }
-    }
-    .glow-emerald {
-      animation: pulseGlow 2.5s infinite;
-    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/20">
 
-  <!-- Top Navigation & Mode Switcher -->
-  <header class="glass-panel sticky top-0 z-30 border-b border-slate-800 px-4 py-3 sm:px-6">
-    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+  <!-- Friendly Top Navigation Bar -->
+  <header class="surface-card sticky top-0 z-30 border-b px-4 py-3 sm:px-6 shadow-sm">
+    <div class="max-w-[1560px] mx-auto flex flex-wrap items-center justify-between gap-3">
       <!-- Brand -->
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-cyan-400/40 flex items-center justify-center shadow-lg shadow-cyan-950/50">
-          <svg class="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M3 17c3.5-8 7.5-12 11-12 2.5 0 4.5 2.5 7 9" stroke-linecap="round"/>
-            <line x1="6" y1="15" x2="18" y2="5" stroke="#10b981" stroke-width="2" stroke-dasharray="3 2"/>
-            <circle cx="12" cy="10" r="2.5" fill="#22d3ee"/>
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white shadow-md shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M3 18c4-9 8-12 12-12 2.5 0 4.5 2.5 6 8" stroke-linecap="round"/>
+            <line x1="6" y1="15" x2="18" y2="5" stroke="#fde047" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="12" cy="10" r="2.8" fill="#ffffff"/>
           </svg>
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Universal Derivative Simulator</h1>
-            <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">Interactive Lab</span>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight">Learn Derivatives from Zero</h1>
+            <span class="hidden sm:inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
+              No Jargon • Visual First
+            </span>
           </div>
-          <p class="text-xs text-slate-400">Drag points on the graph or animate <span class="font-mono text-amber-400">h → 0</span> to see slopes become derivatives</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Drag the rider right on the hill to feel how steepness works</p>
         </div>
       </div>
 
-      <!-- Mode Pills & Quick Actions -->
+      <!-- Mode & Theme Controls -->
       <div class="flex flex-wrap items-center gap-2">
-        <!-- View Mode Selector -->
-        <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800" role="group">
-          <button id="mode-graph-btn" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 19h16M4 15l4-6 4 4 6-8"/></svg>
-            <span>Lab View</span>
+        <!-- Main Activity Switcher -->
+        <div class="surface-subtle inline-flex rounded-xl p-1" role="group">
+          <button id="tab-story-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-sky-600 text-white shadow-sm">
+            📖 Learn Step-by-Step
           </button>
-          <button id="mode-car-btn" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M5 17h14M6 17l1.5-5h9L18 17M7 12l2-4h6l2 4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>
-            <span>Car Motion Analogy</span>
+          <button id="tab-sandbox-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all">
+            🎛️ Free Playground
           </button>
-          <button id="mode-challenge-btn" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 15l-2 5l2-1l2 1l-2-5M8.21 13.89L7 23l5-3 5 3-1.21-9.12M12 2a7 7 0 100 14 7 7 0 000-14z"/></svg>
-            <span>Slope Challenge</span>
+          <button id="tab-game-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all">
+            🎯 Mini-Game
           </button>
         </div>
 
-        <!-- Slope Surfer Toggle -->
-        <button id="toggle-surfer-btn" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-emerald-500/50 hover:text-emerald-300 transition-all flex items-center gap-1.5" title="Place a dynamic Slope Surfer on the curve">
-          <span>🛹</span>
-          <span class="hidden md:inline">Slope Surfer:</span>
-          <span id="surfer-status" class="font-mono text-emerald-400 font-semibold">ON</span>
+        <!-- Math Jargon Toggle -->
+        <button id="toggle-jargon-btn" class="surface-subtle px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 hover:border-sky-400 transition" title="Show or hide formal calculus symbols">
+          <span>🎓</span>
+          <span id="jargon-label">Math Symbols: OFF</span>
         </button>
 
-        <!-- Reset Viewport -->
-        <button id="reset-view-btn" class="p-2 rounded-xl border border-slate-700 bg-slate-800/70 text-slate-300 hover:text-white hover:border-slate-500 transition-all" title="Reset Camera & Zoom">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
+        <!-- Light / Dark Theme Toggle -->
+        <button id="theme-toggle-btn" class="surface-subtle p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:border-sky-400 transition" title="Switch Warm Light / Sleek Dark Theme">
+          <span id="theme-icon">🌙</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+  <main class="flex-1 max-w-[1560px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
 
-    <!-- LEFT / CENTER: Interactive Canvases (8 cols on lg) -->
+    <!-- LEFT / MAIN VISUAL STAGE (8 cols on lg) -->
     <div class="lg:col-span-8 flex flex-col gap-4">
 
-      <!-- Optional Banner: Car Motion Analogy Panel -->
-      <section id="car-analogy-panel" class="hidden glass-panel rounded-2xl p-4 border border-amber-500/30 bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/20">
-        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
-          <div class="flex-1 w-full">
-            <div class="flex items-center justify-between mb-1.5">
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-mono text-xs font-semibold">REAL-WORLD PHYSICS</span>
-                <h2 class="text-sm font-semibold text-white">Position <span class="font-mono text-cyan-400">s(t) = f(x)</span> vs. Velocity <span class="font-mono text-emerald-400">v(t) = f'(x)</span></h2>
-              </div>
-              <button id="play-car-btn" class="px-3 py-1 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition flex items-center gap-1 shadow-md">
-                <span id="play-car-icon">▶</span> <span id="play-car-text">Drive Time (t)</span>
-              </button>
-            </div>
-            <p class="text-xs text-slate-400 mb-3">
-              Imagine <span class="text-cyan-400 font-medium">x</span> is time (seconds) and <span class="text-cyan-400 font-medium">f(x)</span> is position (meters).
-              The <span class="text-amber-400 font-medium">Secant Slope</span> is your <em>Average Speed</em> between <span class="font-mono">t</span> and <span class="font-mono">t+h</span>, while the <span class="text-emerald-400 font-medium">Tangent Slope</span> is your exact <em>Live Speedometer</em> reading!
-            </p>
-            <!-- Highway Track Canvas -->
-            <div class="w-full h-24 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden relative">
-              <canvas id="car-canvas" class="w-full h-full block"></canvas>
-            </div>
+      <!-- 1. GUIDED STORY STEPPER CARD (Visible in Learn Step-by-Step Mode) -->
+      <section id="story-banner" class="surface-card rounded-2xl p-4 sm:p-5 shadow-sm border-l-4 border-l-sky-500">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-1.5">
+            <button data-step="1" class="step-pill px-3 py-1 rounded-full text-xs font-bold bg-sky-600 text-white transition">Step 1: Straight Ramp</button>
+            <button data-step="2" class="step-pill px-3 py-1 rounded-full text-xs font-semibold surface-subtle text-slate-600 dark:text-slate-300 hover:border-sky-400 transition">Step 2: Curved Hills</button>
+            <button data-step="3" class="step-pill px-3 py-1 rounded-full text-xs font-semibold surface-subtle text-slate-600 dark:text-slate-300 hover:border-sky-400 transition">Step 3: Two-Point Trick</button>
+            <button data-step="4" class="step-pill px-3 py-1 rounded-full text-xs font-semibold surface-subtle text-slate-600 dark:text-slate-300 hover:border-sky-400 transition">Step 4: Steepness Map</button>
           </div>
+          <div class="flex items-center gap-1.5">
+            <button id="prev-step-btn" class="surface-subtle px-2.5 py-1 rounded-lg text-xs font-semibold disabled:opacity-40" disabled>← Back</button>
+            <button id="next-step-btn" class="px-3 py-1 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition">Next Step →</button>
+          </div>
+        </div>
 
-          <!-- Dual Speedometer Readouts -->
-          <div class="flex sm:flex-row md:flex-col gap-2.5 shrink-0 w-full md:w-52">
-            <div class="flex-1 rounded-xl bg-slate-950/90 border border-amber-500/30 p-2.5">
-              <div class="text-[10px] uppercase tracking-wider text-amber-400 font-semibold">Average Speed (Secant)</div>
-              <div class="font-mono text-lg font-bold text-white mt-0.5"><span id="car-avg-speed">0.00</span> <span class="text-xs text-slate-400 font-normal">m/s</span></div>
-              <div class="text-[11px] text-slate-500 font-mono">Δs / Δt over h = <span id="car-h-val">1.00</span>s</div>
-            </div>
-            <div class="flex-1 rounded-xl bg-slate-950/90 border border-emerald-500/40 p-2.5">
-              <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold">Speedometer (Tangent)</div>
-              <div class="font-mono text-lg font-bold text-emerald-300 mt-0.5"><span id="car-inst-speed">0.00</span> <span class="text-xs text-slate-400 font-normal">m/s</span></div>
-              <div id="car-motion-state" class="text-[11px] text-slate-400">Cruising forward</div>
-            </div>
+        <div id="story-content" class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h2 id="story-title" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+              Step 1: What is "Slope"? It's Just Steepness!
+            </h2>
+            <p id="story-desc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Imagine skating up a straight wooden ramp. Notice how the board's tilt never changes! For every <strong>1 step right (Run)</strong>, you go <strong>2 steps up (Rise)</strong>. Try dragging the skater anywhere along the ramp—the steepness is always <strong>+2.0</strong>.
+            </p>
           </div>
+          <div id="story-action-wrap" class="shrink-0"></div>
         </div>
       </section>
 
-      <!-- Optional Banner: Slope Challenge Mini-Game -->
-      <section id="challenge-panel" class="hidden glass-panel rounded-2xl p-4 border border-purple-500/40 bg-gradient-to-r from-slate-900 via-purple-950/20 to-slate-900">
+      <!-- MINI-GAME BANNER (Visible in Mini-Game Mode) -->
+      <section id="game-banner" class="hidden surface-card rounded-2xl p-4 sm:p-5 shadow-sm border-l-4 border-l-amber-500">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 font-mono text-xs font-bold">CHALLENGE #<span id="challenge-num">1</span></span>
-              <span class="text-xs font-mono text-emerald-400">Score: <span id="challenge-score">0</span></span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 text-xs font-bold">
+                CHALLENGE <span id="game-level">1</span> of 5
+              </span>
+              <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">⭐ Score: <span id="game-score">0</span></span>
             </div>
-            <h3 id="challenge-prompt" class="text-sm sm:text-base font-semibold text-white mt-1">
-              Find a peak or valley where the instantaneous slope f'(x) = 0!
-            </h3>
-            <p id="challenge-hint" class="text-xs text-slate-400 mt-0.5">Drag point P along the curve until the green tangent line becomes completely horizontal.</p>
+            <h2 id="game-prompt" class="text-base font-extrabold mt-1">
+              Drag the rider to the exact bottom of the U-shaped bowl where steepness = 0!
+            </h2>
+            <p id="game-hint" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Hint: At the very bottom of a bowl, your tilt board becomes completely flat!
+            </p>
           </div>
-          <div class="flex items-center gap-2 self-end sm:self-center">
-            <button id="check-challenge-btn" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs transition shadow-lg shadow-purple-950">
-              Verify Answer
+          <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+            <button id="check-game-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition">
+              Check My Spot!
             </button>
-            <button id="next-challenge-btn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs transition border border-slate-700">
+            <button id="skip-game-btn" class="surface-subtle px-3 py-2 rounded-xl text-xs font-semibold">
               Skip →
             </button>
           </div>
         </div>
-        <div id="challenge-feedback" class="hidden mt-2.5 text-xs font-medium px-3 py-2 rounded-lg"></div>
+        <div id="game-feedback" class="hidden mt-3 px-3 py-2 rounded-xl text-xs font-semibold"></div>
       </section>
 
-      <!-- PRIMARY GRAPH: f(x), Secant Line, Δx/Δy Triangle, Tangent Line -->
-      <div class="glass-panel rounded-2xl p-3 sm:p-4 flex flex-col gap-2 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-          <div class="flex items-center gap-3 flex-wrap">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block shadow-[0_0_8px_#22d3ee]"></span>
-              Function <span class="font-mono text-cyan-300">y = f(x)</span>
-            </span>
-            <span class="text-xs text-slate-400 flex items-center gap-1.5">
-              <span class="w-3 h-0.5 bg-amber-400 inline-block"></span>
-              Secant (Avg Rate)
-            </span>
-            <span class="text-xs text-slate-400 flex items-center gap-1.5">
-              <span class="w-3 h-0.5 bg-emerald-400 inline-block border-b border-dashed border-emerald-300"></span>
-              Tangent (Instantaneous <span class="font-mono text-emerald-300">f'(x)</span>)
-            </span>
+      <!-- REAL-WORLD ANALOGY SWITCHER + SPECIAL GAUGE (Car Speedometer / Rollercoaster Thrill) -->
+      <div class="surface-card rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Visual Theme:</span>
+            <button data-analogy="skater" class="analogy-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white shadow-sm transition flex items-center gap-1.5">
+              <span>🛹</span> <span>Hill & Skater</span>
+            </button>
+            <button data-analogy="car" class="analogy-btn px-3 py-1.5 rounded-xl text-xs font-semibold surface-subtle text-slate-600 dark:text-slate-300 hover:border-sky-400 transition flex items-center gap-1.5">
+              <span>🚗</span> <span>Car & Speedometer</span>
+            </button>
+            <button data-analogy="coaster" class="analogy-btn px-3 py-1.5 rounded-xl text-xs font-semibold surface-subtle text-slate-600 dark:text-slate-300 hover:border-sky-400 transition flex items-center gap-1.5">
+              <span>🎢</span> <span>Rollercoaster</span>
+            </button>
           </div>
-          <div class="text-[11px] text-slate-400 flex items-center gap-2">
-            <span class="hidden sm:inline">Drag <strong class="text-cyan-300">P</strong> or <strong class="text-amber-300">Q</strong> • Scroll to Zoom • Drag empty space to Pan</span>
+
+          <button id="auto-ride-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition flex items-center gap-1.5">
+            <span id="auto-ride-icon">▶</span>
+            <span id="auto-ride-text">Auto-Ride Along Curve</span>
+          </button>
+        </div>
+
+        <!-- Car Speedometer / Rollercoaster Live Gauge Bar (Shown when Car or Coaster is selected) -->
+        <div id="analogy-gauge-strip" class="hidden surface-subtle rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <canvas id="gauge-canvas" width="96" height="62" class="shrink-0"></canvas>
+            <div>
+              <div id="gauge-title" class="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">Live Car Speedometer</div>
+              <div id="gauge-main-val" class="font-mono text-lg font-extrabold">+20 mph (Moving Forward)</div>
+              <div id="gauge-sub-desc" class="text-xs text-slate-500 dark:text-slate-400">
+                Steepness on a distance-vs-time graph IS your exact speed right now!
+              </div>
+            </div>
+          </div>
+          <div id="car-compare-box" class="flex gap-2 w-full sm:w-auto">
+            <div class="flex-1 sm:w-36 p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-center">
+              <div class="text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400">Trip Average Speed</div>
+              <div id="gauge-avg-speed" class="font-mono text-sm font-bold">+35 mph</div>
+            </div>
+            <div class="flex-1 sm:w-36 p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-center">
+              <div class="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400">Instant Speedometer</div>
+              <div id="gauge-inst-speed" class="font-mono text-sm font-bold">+20 mph</div>
+            </div>
           </div>
         </div>
 
-        <div class="canvas-container rounded-xl overflow-hidden border border-slate-800 bg-slate-950 h-[340px] sm:h-[410px]">
-          <canvas id="main-canvas" class="w-full h-full block cursor-crosshair"></canvas>
-          <!-- Floating Slope State Pill inside canvas top-left -->
-          <div id="slope-badge" class="pointer-events-none absolute top-3 left-3 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 backdrop-blur-md flex items-center gap-2 text-xs">
-            <span id="slope-direction-icon" class="text-base">📈</span>
+        <!-- PRIMARY INTERACTIVE HILL / CURVE CANVAS -->
+        <div class="canvas-wrap rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 h-[340px] sm:h-[400px]">
+          <canvas id="main-canvas" class="w-full h-full block cursor-grab"></canvas>
+
+          <!-- Floating Intuitive Mood Pill inside Top-Left of Canvas -->
+          <div class="pointer-events-none absolute top-3 left-3 px-3 py-2 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-md flex items-center gap-2.5">
+            <span id="mood-emoji" class="text-2xl">🧗</span>
             <div>
-              <div id="slope-direction-label" class="font-semibold text-emerald-300">Climbing Uphill (f'(x) > 0)</div>
-              <div id="slope-human-desc" class="text-[11px] text-slate-400">f(x) is increasing as x moves right</div>
+              <div id="mood-headline" class="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
+                Climbing Uphill (+2.0)
+              </div>
+              <div id="mood-subtext" class="text-[11px] text-slate-500 dark:text-slate-400">
+                Going UP as you move right
+              </div>
             </div>
+          </div>
+
+          <!-- Drag Hint Pill at Bottom-Right -->
+          <div class="pointer-events-none absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-600 dark:text-slate-300">
+            👆 Drag <strong>You</strong> <span id="friend-drag-hint" class="hidden">or <strong>Friend</strong></span> directly on the curve!
           </div>
         </div>
       </div>
 
-      <!-- SECONDARY GRAPH: Synchronized Derivative Curve f'(x) -->
-      <div class="glass-panel rounded-2xl p-3 sm:p-4 flex flex-col gap-2 shadow-xl">
+      <!-- LOWER SYNCHRONIZED CANVAS: "STEEPNESS TRACKER" (DERIVATIVE GRAPH f'(x)) -->
+      <div id="tracker-panel" class="surface-card rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col gap-2">
         <div class="flex flex-wrap items-center justify-between gap-2 px-1">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block shadow-[0_0_8px_#34d399]"></span>
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">
-              Synchronized Derivative Graph <span class="font-mono text-emerald-400">y = f'(x)</span>
+            <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
+            <h3 class="text-xs sm:text-sm font-extrabold">
+              <span class="plain-term">Steepness Tracker Map</span>
+              <span class="jargon-term hidden font-mono text-emerald-500">Derivative Graph: y = f'(x)</span>
+            </h3>
+            <span class="hidden sm:inline text-xs text-slate-500 dark:text-slate-400">
+              — Above zero = Uphill • On the line = Flat • Below zero = Downhill
             </span>
-            <span class="hidden sm:inline-block text-[11px] text-slate-400">— Height here equals the slope of the tangent line above!</span>
           </div>
-          <div class="flex items-center gap-2">
-            <button id="clear-trail-btn" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
-              Reset Trace
-            </button>
-          </div>
+          <button id="clear-tracker-btn" class="surface-subtle px-2.5 py-1 rounded-lg text-[11px] font-semibold hover:border-sky-400 transition">
+            Clear Trail
+          </button>
         </div>
 
-        <div class="canvas-container rounded-xl overflow-hidden border border-slate-800 bg-slate-950 h-[190px] sm:h-[220px]">
-          <canvas id="deriv-canvas" class="w-full h-full block"></canvas>
-          <div class="pointer-events-none absolute bottom-2.5 right-3 px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px] font-mono text-slate-300">
-            At <span class="text-cyan-400">x = <span id="deriv-readout-x">1.00</span></span>, height <span class="text-emerald-400">f'(x) = <span id="deriv-readout-y">2.00</span></span>
-          </div>
+        <div class="canvas-wrap rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 h-[185px] sm:h-[210px]">
+          <canvas id="tracker-canvas" class="w-full h-full block"></canvas>
         </div>
       </div>
 
     </div>
 
-    <!-- RIGHT SIDEBAR: Controls, Limit Animator & Live Math Breakdown (4 cols on lg) -->
+    <!-- RIGHT SIDEBAR: Plain-English Translator & Friendly Controls (4 cols on lg) -->
     <div class="lg:col-span-4 flex flex-col gap-4">
 
-      <!-- 1. Function Selector & Custom Parser -->
-      <section class="glass-panel rounded-2xl p-4 flex flex-col gap-3">
+      <!-- 1. PLAIN-ENGLISH LIVE TRANSLATOR CARD -->
+      <section class="surface-card rounded-2xl p-4 sm:p-5 shadow-sm border-t-4 border-t-emerald-500 flex flex-col gap-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">1. Choose Function <span class="font-mono text-cyan-400">f(x)</span></h2>
-          <span id="analytic-deriv-badge" class="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-md">
-            f'(x) = 2x
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            💬 What's Happening Right Now?
+          </h2>
+          <span id="steepness-badge" class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
+            Steepness: +2.00
           </span>
         </div>
 
-        <!-- Preset Pills -->
-        <div class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-3 gap-1.5">
-          <button data-fn="x^2" data-label="x²" data-deriv="2x" class="fn-preset-btn px-2.5 py-2 rounded-xl font-mono text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition">
-            x²
-          </button>
-          <button data-fn="x^3 - 3*x" data-label="x³ - 3x" data-deriv="3x² - 3" class="fn-preset-btn px-2.5 py-2 rounded-xl font-mono text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition">
-            x³ - 3x
-          </button>
-          <button data-fn="sin(x)" data-label="sin(x)" data-deriv="cos(x)" class="fn-preset-btn px-2.5 py-2 rounded-xl font-mono text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition">
-            sin(x)
-          </button>
-          <button data-fn="exp(0.5*x)" data-label="e^(0.5x)" data-deriv="0.5e^(0.5x)" class="fn-preset-btn px-2.5 py-2 rounded-xl font-mono text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition">
-            e^(0.5x)
-          </button>
-          <button data-fn="ln(x)" data-label="ln(x)" data-deriv="1/x" class="fn-preset-btn px-2.5 py-2 rounded-xl font-mono text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition">
-            ln(x)
-          </button>
-          <button data-fn="0.25*x^4 - 2*x^2 + 1" data-label="¼x⁴ - 2x² + 1" data-deriv="x³ - 4x" class="fn-preset-btn px-2.5 py-2 rounded-xl font-mono text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition">
-            ¼x⁴ - 2x²
-          </button>
-        </div>
+        <p id="plain-english-story" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed bg-slate-50 dark:bg-slate-900/70 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800">
+          At position <strong>x = 1.0</strong>, you are climbing uphill. For every <strong>1 step right</strong>, the hill rises <strong>2.0 steps up</strong>.
+        </p>
 
-        <!-- Custom Function Input -->
-        <div class="flex flex-col gap-1">
-          <label for="custom-fn-input" class="text-[11px] text-slate-400">Custom Expression (supports <span class="font-mono text-slate-300">sin, cos, tan, exp, ln, sqrt, abs, ^</span>):</label>
-          <div class="flex gap-2">
-            <div class="relative flex-1">
-              <span class="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-cyan-400 font-semibold">f(x)=</span>
-              <input id="custom-fn-input" type="text" value="x^2" placeholder="e.g. sin(2*x) + 0.5*x"
-                class="w-full pl-14 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none font-mono text-xs text-white transition" />
+        <!-- Visual Rise-over-Run Mini Breakdown -->
+        <div class="grid grid-cols-3 gap-2 text-center font-mono">
+          <div class="surface-subtle p-2 rounded-xl">
+            <div class="text-[10px] font-sans font-bold uppercase text-slate-400">Position (x)</div>
+            <div id="readout-pos" class="text-sm font-extrabold text-sky-600 dark:text-sky-400 mt-0.5">1.00</div>
+          </div>
+          <div class="surface-subtle p-2 rounded-xl">
+            <div class="text-[10px] font-sans font-bold uppercase text-slate-400">Height (y)</div>
+            <div id="readout-height" class="text-sm font-extrabold mt-0.5">1.00</div>
+          </div>
+          <div class="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+            <div class="text-[10px] font-sans font-bold uppercase text-emerald-600 dark:text-emerald-400">
+              <span class="plain-term">Steepness</span>
+              <span class="jargon-term hidden">f'(x) = dy/dx</span>
             </div>
-            <button id="apply-fn-btn" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition shrink-0">
-              Plot
-            </button>
+            <div id="readout-slope" class="text-sm font-extrabold text-emerald-600 dark:text-emerald-300 mt-0.5">+2.00</div>
           </div>
-          <p id="fn-error-msg" class="hidden text-[11px] text-rose-400 font-medium mt-0.5"></p>
+        </div>
+
+        <!-- Optional Calculus Notation Box (Shown when Math Symbols toggle is ON) -->
+        <div id="jargon-box" class="hidden p-3 rounded-xl bg-sky-500/10 border border-sky-500/30 font-mono text-xs space-y-1">
+          <div class="font-sans text-[11px] font-bold text-sky-600 dark:text-sky-300">🎓 Official Calculus Translation:</div>
+          <div>f(x) = <span id="jargon-fn-text">x^2</span></div>
+          <div>f'(x) = lim<sub>h→0</sub> [f(x+h) − f(x)] / h = <strong id="jargon-deriv-val" class="text-emerald-500">2.000</strong></div>
         </div>
       </section>
 
-      <!-- 2. Interactive Sliders & Limit Animator (h -> 0) -->
-      <section class="glass-panel rounded-2xl p-4 flex flex-col gap-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">2. Explore Point <span class="font-mono text-cyan-400">x</span> & Step <span class="font-mono text-amber-400">h</span></h2>
-          <button id="sweep-x-btn" class="text-[11px] px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 font-medium transition flex items-center gap-1">
-            <span id="sweep-icon">▶</span> Auto-Sweep x
+      <!-- 2. CHOOSE YOUR HILL / CURVE SHAPE -->
+      <section class="surface-card rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-3">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          1. Pick a Hill Shape
+        </h2>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button data-fn="2*x + 1" data-label="Straight Ramp" class="shape-btn p-2.5 rounded-xl text-left border-2 border-sky-500 bg-sky-500/10 transition">
+            <div class="text-xs font-extrabold text-sky-700 dark:text-sky-300">📐 Straight Ramp</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">2x + 1 (Constant)</div>
+          </button>
+          <button data-fn="x^2" data-label="U-Shaped Bowl" class="shape-btn p-2.5 rounded-xl text-left surface-subtle hover:border-sky-400 transition">
+            <div class="text-xs font-extrabold">🥣 U-Shaped Bowl</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">x² (Gets steeper)</div>
+          </button>
+          <button data-fn="sin(x)" data-label="Rollercoaster Wave" class="shape-btn p-2.5 rounded-xl text-left surface-subtle hover:border-sky-400 transition">
+            <div class="text-xs font-extrabold">🌊 Ocean Wave</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">sin(x) (Up & down)</div>
+          </button>
+          <button data-fn="0.4*x^3 - 1.8*x + 1.5" data-label="S-Curve Hill" class="shape-btn p-2.5 rounded-xl text-left surface-subtle hover:border-sky-400 transition">
+            <div class="text-xs font-extrabold">⛰️ Peak & Valley</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">0.4x³ - 1.8x + 1.5</div>
           </button>
         </div>
 
-        <!-- X Control -->
-        <div class="flex flex-col gap-1.5">
-          <div class="flex items-center justify-between">
-            <label for="slider-x" class="text-xs font-medium text-slate-300 flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span>
-              Point of Interest (<span class="font-mono text-cyan-300">x</span>)
-            </label>
-            <input id="input-x" type="number" step="0.1" value="1.00"
-              class="w-20 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none font-mono text-xs text-right text-cyan-300 font-semibold" />
-          </div>
-          <input id="slider-x" type="range" min="-5" max="5" step="0.01" value="1" class="w-full" />
-        </div>
-
-        <!-- H Control -->
-        <div class="flex flex-col gap-1.5">
-          <div class="flex items-center justify-between">
-            <label for="slider-h" class="text-xs font-medium text-slate-300 flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
-              Step Size (<span class="font-mono text-amber-300">h = Δx</span>)
-            </label>
-            <input id="input-h" type="number" step="0.05" value="1.50"
-              class="w-20 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none font-mono text-xs text-right text-amber-300 font-semibold" />
-          </div>
-          <input id="slider-h" type="range" min="-3" max="3" step="0.001" value="1.5" class="w-full" />
-          <div class="flex justify-between text-[10px] font-mono text-slate-500">
-            <span>Left secant (h &lt; 0)</span>
-            <span>h = 0</span>
-            <span>Right secant (h &gt; 0)</span>
-          </div>
-        </div>
-
-        <!-- Hero Limit Animator Button -->
-        <div class="pt-1 border-t border-slate-800/80 flex flex-col gap-2">
-          <button id="animate-limit-btn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-emerald-500 to-cyan-500 hover:brightness-110 text-slate-950 font-bold text-xs sm:text-sm transition shadow-lg flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-            <span id="limit-btn-text">Animate Limit: Shrink h → 0</span>
-          </button>
-          <div class="flex items-center justify-between gap-2">
-            <button id="reset-h-btn" class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-medium border border-slate-700 transition">
-              Reset h = 1.5
-            </button>
-            <button id="neg-h-btn" class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-medium border border-slate-700 transition">
-              Flip h (-h)
-            </button>
-            <button id="tiny-h-btn" class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-[11px] font-medium border border-slate-700 transition">
-              h = 0.0001
+        <!-- Custom Formula Input -->
+        <div class="pt-1">
+          <label for="custom-fn" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Or type your own curve:</label>
+          <div class="flex gap-2 mt-1">
+            <input id="custom-fn" type="text" value="2*x + 1" placeholder="e.g. x^2 - 2"
+              class="flex-1 px-3 py-2 rounded-xl surface-subtle font-mono text-xs focus:outline-none focus:border-sky-500" />
+            <button id="apply-custom-fn" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition">
+              Go
             </button>
           </div>
+          <p id="custom-fn-error" class="hidden text-[11px] text-rose-500 font-semibold mt-1"></p>
         </div>
       </section>
 
-      <!-- 3. Live Step-by-Step Difference Quotient & Derivative Breakdown -->
-      <section class="glass-panel rounded-2xl p-4 flex flex-col gap-3 flex-1">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">3. Live Calculus Breakdown</h2>
-          <span class="text-[11px] font-mono text-slate-400">Difference Quotient</span>
-        </div>
+      <!-- 3. MOVE RIDER & TWO-POINT ZOOM CONTROLS -->
+      <section class="surface-card rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-4 flex-1">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          2. Move & Zoom Controls
+        </h2>
 
-        <!-- Formula Banner -->
-        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-center">
-          <div class="text-slate-400 text-[11px] mb-1">Definition of the Derivative:</div>
-          <div class="text-sm text-white">
-            <span class="text-emerald-400 font-bold">f'(x)</span> = lim<sub class="text-amber-400">h→0</sub>
-            <span class="inline-flex flex-col align-middle mx-1 text-center">
-              <span class="border-b border-slate-600 px-1 text-amber-300">f(x + h) − f(x)</span>
-              <span class="px-1 text-amber-400">h</span>
+        <!-- Rider Position Slider -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span>
+              Your Position (<span class="font-mono">x</span>)
             </span>
+            <span id="slider-x-val" class="font-mono font-bold text-sky-600 dark:text-sky-400">1.00</span>
           </div>
+          <input id="slider-x" type="range" min="-3.5" max="3.5" step="0.02" value="1.0" class="w-full" />
         </div>
 
-        <!-- Step-by-Step Numerical Grid -->
-        <div class="grid grid-cols-2 gap-2 font-mono text-xs">
-          <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
-            <div class="text-[10px] text-slate-400 font-sans">Start Point <span class="text-cyan-400 font-mono">P(x, f(x))</span></div>
-            <div class="text-cyan-300 font-semibold mt-0.5">f(<span id="math-x">1.00</span>) = <span id="math-fx">1.0000</span></div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
-            <div class="text-[10px] text-slate-400 font-sans">End Point <span class="text-amber-400 font-mono">Q(x+h, f(x+h))</span></div>
-            <div class="text-amber-300 font-semibold mt-0.5">f(<span id="math-xh">2.50</span>) = <span id="math-fxh">6.2500</span></div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
-            <div class="text-[10px] text-slate-400 font-sans">Rise (<span class="font-mono text-amber-300">Δy = f(x+h) - f(x)</span>)</div>
-            <div id="math-dy" class="text-white font-semibold mt-0.5">+5.2500</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
-            <div class="text-[10px] text-slate-400 font-sans">Run (<span class="font-mono text-amber-300">Δx = h</span>)</div>
-            <div id="math-dx" class="text-white font-semibold mt-0.5">+1.5000</div>
-          </div>
-        </div>
-
-        <!-- Comparison Cards: Secant vs Exact Tangent -->
-        <div class="flex flex-col gap-2 mt-1">
-          <!-- Secant Slope -->
-          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between">
+        <!-- Two-Point Trick Toggle & Friend Distance Slider -->
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
             <div>
-              <div class="text-xs font-semibold text-amber-300">Secant Slope (Average Rate)</div>
-              <div class="text-[11px] text-slate-400 font-mono">Δy / Δx = <span id="math-ratio">5.2500 / 1.5000</span></div>
+              <div class="text-xs font-extrabold">👯 Two-Point Trick (Zoom In)</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">Compare average slope vs. instant slope</div>
             </div>
-            <div id="math-secant" class="font-mono text-lg font-bold text-amber-400">3.5000</div>
+            <button id="toggle-friend-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40 transition">
+              Show Friend
+            </button>
           </div>
 
-          <!-- Tangent Slope -->
-          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/40 flex items-center justify-between glow-emerald">
-            <div>
-              <div class="text-xs font-semibold text-emerald-300">Exact Derivative f'(x) (Tangent)</div>
-              <div class="text-[11px] text-slate-400">Instantaneous rate of change at x</div>
+          <div id="friend-controls" class="hidden space-y-3 bg-amber-500/5 p-3 rounded-xl border border-amber-500/25">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-amber-700 dark:text-amber-300">
+                  Gap to Friend (<span class="plain-term">Step</span><span class="jargon-term hidden">h</span>)
+                </span>
+                <span id="slider-h-val" class="font-mono font-bold text-amber-600 dark:text-amber-400">1.50</span>
+              </div>
+              <input id="slider-h" type="range" min="0.001" max="2.5" step="0.001" value="1.5" class="w-full" />
             </div>
-            <div id="math-tangent" class="font-mono text-lg font-bold text-emerald-400">2.0000</div>
-          </div>
 
-          <!-- Approximation Error Bar -->
-          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col gap-1.5">
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="text-slate-400">Approximation Error <span class="font-mono">|Secant − Tangent|</span>:</span>
-              <span id="math-error" class="font-mono font-semibold text-slate-200">1.500000</span>
+            <!-- Big Friendly Zoom-In Button -->
+            <button id="zoom-in-btn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-500 hover:brightness-105 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2">
+              <span>🔍</span>
+              <span id="zoom-btn-label">Bring Friend Closer (Zoom In!)</span>
+            </button>
+
+            <div class="flex items-center justify-between text-[11px] font-mono pt-1">
+              <span class="text-amber-600 dark:text-amber-400">Avg Slope: <strong id="readout-avg-slope">2.00</strong></span>
+              <span class="text-emerald-600 dark:text-emerald-400">Exact Slope: <strong id="readout-exact-slope">2.00</strong></span>
             </div>
-            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-              <div id="error-bar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-75" style="width: 45%;"></div>
-            </div>
-            <p id="human-insight-text" class="text-[11px] text-slate-400 leading-relaxed mt-0.5">
-              💡 Shrink <span class="font-mono text-amber-300">h</span> toward <span class="font-mono">0</span> to watch the secant line pivot until it kisses the curve at a single point!
-            </p>
           </div>
         </div>
       </section>
@@ -480,441 +450,428 @@
 
   <script>
     /**
-     * UNIVERSAL DERIVATIVE SIMULATOR
-     * Interactive, 60fps HTML5 Canvas visual learning suite for differential calculus.
+     * BEGINNER'S DERIVATIVE SIMULATOR
+     * Designed from the ground up to build physical intuition before formal notation.
      */
     (function () {
       // =========================================================================
-      // 1. SAFE MATHEMATICAL EXPRESSION PARSER & COMPILER
+      // 1. SAFE & FORGIVING MATH PARSER
       // =========================================================================
-      const PRESET_DERIVATIVES = {
-        'x^2': '2x',
-        'x^3 - 3*x': '3x² - 3',
-        'sin(x)': 'cos(x)',
-        'exp(0.5*x)': '0.5e^(0.5x)',
-        'ln(x)': '1/x',
-        '0.25*x^4 - 2*x^2 + 1': 'x³ - 4x'
-      };
+      function compileCurve(raw) {
+        if (!raw || typeof raw !== 'string') throw new Error('Please type a curve formula.');
+        let expr = raw.trim().toLowerCase();
 
-      function compileMathExpression(rawExpr) {
-        if (!rawExpr || typeof rawExpr !== 'string') {
-          throw new Error('Please enter a valid mathematical expression.');
-        }
+        const blocked = /(window|document|eval|function|return|var|let|const|alert|fetch|while|for|this|constructor|prototype|__proto__|import)/i;
+        if (blocked.test(expr)) throw new Error('That keyword is not supported.');
 
-        let expr = rawExpr.trim().toLowerCase();
-
-        // Disallow potentially unsafe tokens
-        const forbidden = /(window|document|eval|function|return|var|let|const|alert|fetch|while|for|this|constructor|prototype|__proto__|import|require)/i;
-        if (forbidden.test(expr)) {
-          throw new Error('Unsupported keyword in expression.');
-        }
-
-        // Normalize common math notation into JavaScript Math.* equivalents
         expr = expr
           .replace(/\^/g, '**')
           .replace(/\bpi\b/g, 'Math.PI')
           .replace(/\be\b/g, 'Math.E')
-          .replace(/\bln\(/g, 'Math.log(')
-          .replace(/\blog10\(/g, 'Math.log10(')
-          .replace(/\blog\(/g, 'Math.log(')
           .replace(/\bsin\(/g, 'Math.sin(')
           .replace(/\bcos\(/g, 'Math.cos(')
           .replace(/\btan\(/g, 'Math.tan(')
-          .replace(/\basin\(/g, 'Math.asin(')
-          .replace(/\bacos\(/g, 'Math.acos(')
-          .replace(/\batan\(/g, 'Math.atan(')
-          .replace(/\bsinh\(/g, 'Math.sinh(')
-          .replace(/\bcosh\(/g, 'Math.cosh(')
-          .replace(/\btanh\(/g, 'Math.tanh(')
           .replace(/\bsqrt\(/g, 'Math.sqrt(')
           .replace(/\babs\(/g, 'Math.abs(')
-          .replace(/\bexp\(/g, 'Math.exp(')
-          .replace(/\bpow\(/g, 'Math.pow(')
-          .replace(/\bfloor\(/g, 'Math.floor(')
-          .replace(/\bceil\(/g, 'Math.ceil(');
+          .replace(/\bln\(/g, 'Math.log(')
+          .replace(/\bexp\(/g, 'Math.exp(');
 
-        // Support implicit multiplication like 2x, 3sin(x), (x+1)(x-1), x(x+1)
+        // Allow friendly typing like "2x" or "3sin(x)"
         expr = expr
           .replace(/(\d)(x|\(|Math\.)/g, '$1*$2')
           .replace(/(x|\))(\d|\(|x|Math\.)/g, '$1*$2');
 
-        // Validate characters remaining after replacing Math.*
-        const stripped = expr.replace(/Math\.[a-zA-Z0-9]+/g, '');
-        if (/[^0-9x+\-*/().,\s]/.test(stripped)) {
-          throw new Error('Invalid symbols detected. Use variable x and standard math functions.');
+        const checkClean = expr.replace(/Math\.[a-zA-Z0-9]+/g, '');
+        if (/[^0-9x+\-*/().,\s]/.test(checkClean)) {
+          throw new Error('Try using x, numbers, +, -, *, /, ^, or sin(x).');
         }
 
         let fn;
         try {
           fn = new Function('x', `"use strict"; return (${expr});`);
-          // Smoke test evaluation
-          const testVal = fn(1.2345);
-          if (typeof testVal !== 'number') {
-            throw new Error('Expression does not evaluate to a number.');
-          }
-        } catch (err) {
-          throw new Error('Syntax error in formula. Check parentheses and operators.');
+          const sample = fn(1.5);
+          if (typeof sample !== 'number') throw new Error('Invalid formula');
+        } catch {
+          throw new Error('Oops! Check your parentheses or math symbols.');
         }
 
-        return function safeEval(x) {
+        return function safeF(x) {
           try {
-            const val = fn(x);
-            return Number.isFinite(val) ? val : NaN;
+            const v = fn(x);
+            return Number.isFinite(v) ? v : NaN;
           } catch {
             return NaN;
           }
         };
       }
 
-      // High-precision central difference numerical derivative (5-point stencil)
-      function computeDerivative(f, x) {
+      // Accurate central slope calculation
+      function getExactSlope(f, x) {
         const eps = 1e-5;
-        const f1 = f(x - 2 * eps);
-        const f2 = f(x - eps);
-        const f3 = f(x + eps);
-        const f4 = f(x + 2 * eps);
-        if (!Number.isFinite(f1) || !Number.isFinite(f2) || !Number.isFinite(f3) || !Number.isFinite(f4)) {
-          // Fallback to forward/backward difference near domain boundaries (like ln(x) near 0)
-          const hSmall = 1e-6;
-          const right = f(x + hSmall);
-          const center = f(x);
-          if (Number.isFinite(right) && Number.isFinite(center)) {
-            return (right - center) / hSmall;
-          }
-          const left = f(x - hSmall);
-          if (Number.isFinite(left) && Number.isFinite(center)) {
-            return (center - left) / hSmall;
-          }
-          return NaN;
+        const y1 = f(x - 2 * eps);
+        const y2 = f(x - eps);
+        const y3 = f(x + eps);
+        const y4 = f(x + 2 * eps);
+        if (!Number.isFinite(y1) || !Number.isFinite(y2) || !Number.isFinite(y3) || !Number.isFinite(y4)) {
+          return (f(x + 1e-5) - f(x)) / 1e-5;
         }
-        return (f1 - 8 * f2 + 8 * f3 - f4) / (12 * eps);
+        return (y1 - 8 * y2 + 8 * y3 - y4) / (12 * eps);
       }
 
       // =========================================================================
       // 2. APPLICATION STATE
       // =========================================================================
       const state = {
-        exprString: 'x^2',
-        f: compileMathExpression('x^2'),
-        x: 1.0,
+        darkMode: false,
+        showJargon: false,
+        activeTab: 'story', // 'story' | 'sandbox' | 'game'
+        storyStep: 1,
+        analogy: 'skater', // 'skater' | 'car' | 'coaster'
+
+        expr: '2*x + 1',
+        f: compileCurve('2*x + 1'),
+        x: 0.5,
         h: 1.5,
+        showFriend: false,
 
-        // Viewport for Main Graph (world coordinates)
-        viewMain: {
-          centerX: 0.5,
+        // Viewport settings
+        view: {
+          centerX: 0,
           centerY: 2.0,
-          scaleX: 65, // pixels per unit
-          scaleY: 50
+          scaleX: 72,
+          scaleY: 52
         },
-        // Viewport for Derivative Graph (synchronized X with Main Graph)
-        viewDeriv: {
+        trackerView: {
           centerY: 0,
-          scaleY: 32
+          scaleY: 36
         },
 
-        // Interaction & Animation flags
-        draggingTarget: null, // 'P' | 'Q' | 'PAN_MAIN' | 'PAN_DERIV'
-        lastMouse: { x: 0, y: 0 },
-        isAnimatingLimit: false,
-        limitAnimStartH: 1.5,
-        limitAnimProgress: 0,
-        isSweepingX: false,
-        sweepDirection: 1,
-        isDrivingCar: false,
-        showSurfer: true,
-        activeMode: 'graph', // 'graph' | 'car' | 'challenge'
+        // Animations & Interactions
+        dragging: null, // 'YOU' | 'FRIEND'
+        isZoomingIn: false,
+        zoomStartH: 1.5,
+        zoomProgress: 0,
+        isAutoRiding: false,
+        rideDir: 1,
 
-        // Trace history of (x, f'(x)) visited by user
-        derivativeTrail: new Map(),
+        // Trail for Steepness Tracker Map
+        trail: new Map(),
 
-        // Challenge mode state
-        challengeIndex: 0,
-        challengeScore: 0
+        // Mini-game state
+        gameLevel: 0,
+        gameScore: 0,
+        confetti: []
       };
 
       // =========================================================================
-      // 3. DOM REFERENCES
+      // 3. DOM ELEMENTS
       // =========================================================================
       const mainCanvas = document.getElementById('main-canvas');
       const mainCtx = mainCanvas.getContext('2d');
-      const derivCanvas = document.getElementById('deriv-canvas');
-      const derivCtx = derivCanvas.getContext('2d');
-      const carCanvas = document.getElementById('car-canvas');
-      const carCtx = carCanvas.getContext('2d');
+      const trackerCanvas = document.getElementById('tracker-canvas');
+      const trackerCtx = trackerCanvas.getContext('2d');
+      const gaugeCanvas = document.getElementById('gauge-canvas');
+      const gaugeCtx = gaugeCanvas.getContext('2d');
 
       const sliderX = document.getElementById('slider-x');
-      const inputX = document.getElementById('input-x');
       const sliderH = document.getElementById('slider-h');
-      const inputH = document.getElementById('input-h');
-
-      const customFnInput = document.getElementById('custom-fn-input');
-      const applyFnBtn = document.getElementById('apply-fn-btn');
-      const fnErrorMsg = document.getElementById('fn-error-msg');
-      const analyticDerivBadge = document.getElementById('analytic-deriv-badge');
-
-      const animateLimitBtn = document.getElementById('animate-limit-btn');
-      const limitBtnText = document.getElementById('limit-btn-text');
-      const sweepXBtn = document.getElementById('sweep-x-btn');
-      const sweepIcon = document.getElementById('sweep-icon');
 
       // =========================================================================
-      // 4. RESPONSIVE CANVAS SIZING (RETINA / DPR AWARE)
+      // 4. RESPONSIVE CANVAS SIZING
       // =========================================================================
-      function resizeCanvases() {
+      function resizeAllCanvases() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-        [mainCanvas, derivCanvas, carCanvas].forEach((canvas) => {
-          if (!canvas) return;
-          const rect = canvas.parentElement.getBoundingClientRect();
+        [mainCanvas, trackerCanvas].forEach((c) => {
+          if (!c) return;
+          const rect = c.parentElement.getBoundingClientRect();
           if (rect.width > 0 && rect.height > 0) {
-            canvas.width = Math.round(rect.width * dpr);
-            canvas.height = Math.round(rect.height * dpr);
-            const ctx = canvas.getContext('2d');
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            c.width = Math.round(rect.width * dpr);
+            c.height = Math.round(rect.height * dpr);
+            c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
           }
         });
       }
-
-      window.addEventListener('resize', resizeCanvases);
+      window.addEventListener('resize', resizeAllCanvases);
 
       // =========================================================================
-      // 5. COORDINATE TRANSFORM HELPERS
+      // 5. COORDINATE HELPERS & FRIENDLY GRID RENDERING
       // =========================================================================
-      function worldToScreenMain(wx, wy) {
+      function toScreen(wx, wy) {
         const w = mainCanvas.clientWidth;
         const h = mainCanvas.clientHeight;
-        const sx = w / 2 + (wx - state.viewMain.centerX) * state.viewMain.scaleX;
-        const sy = h / 2 - (wy - state.viewMain.centerY) * state.viewMain.scaleY;
-        return { x: sx, y: sy };
+        return {
+          x: w / 2 + (wx - state.view.centerX) * state.view.scaleX,
+          y: h / 2 - (wy - state.view.centerY) * state.view.scaleY
+        };
       }
 
-      function screenToWorldMain(sx, sy) {
+      function toWorld(sx, sy) {
         const w = mainCanvas.clientWidth;
         const h = mainCanvas.clientHeight;
-        const wx = state.viewMain.centerX + (sx - w / 2) / state.viewMain.scaleX;
-        const wy = state.viewMain.centerY - (sy - h / 2) / state.viewMain.scaleY;
-        return { x: wx, y: wy };
+        return {
+          x: state.view.centerX + (sx - w / 2) / state.view.scaleX,
+          y: state.view.centerY - (sy - h / 2) / state.view.scaleY
+        };
       }
 
-      function worldToScreenDeriv(wx, wy) {
-        const w = derivCanvas.clientWidth;
-        const h = derivCanvas.clientHeight;
-        const sx = w / 2 + (wx - state.viewMain.centerX) * state.viewMain.scaleX;
-        const sy = h / 2 - (wy - state.viewDeriv.centerY) * state.viewDeriv.scaleY;
-        return { x: sx, y: sy };
+      function toTrackerScreen(wx, wy) {
+        const w = trackerCanvas.clientWidth;
+        const h = trackerCanvas.clientHeight;
+        return {
+          x: w / 2 + (wx - state.view.centerX) * state.view.scaleX,
+          y: h / 2 - (wy - state.trackerView.centerY) * state.trackerView.scaleY
+        };
       }
 
-      // =========================================================================
-      // 6. DRAWING UTILITIES (GRID, AXES, CURVES, RIDER)
-      // =========================================================================
-      function getNiceGridStep(pixelsPerUnit) {
-        const targetPx = 70;
-        const rawStep = targetPx / pixelsPerUnit;
-        const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
-        const norm = rawStep / mag;
-        if (norm < 1.5) return 1 * mag;
-        if (norm < 3.5) return 2 * mag;
-        if (norm < 7.5) return 5 * mag;
-        return 10 * mag;
-      }
+      function drawCleanGrid(ctx, w, h, centerX, centerY, scaleX, scaleY, yAxisName) {
+        const isDark = state.darkMode;
+        ctx.clearRect(0, 0, w, h);
 
-      function drawCoordinateGrid(ctx, width, height, centerX, centerY, scaleX, scaleY, yLabel = 'y') {
-        ctx.clearRect(0, 0, width, height);
+        // Warm paper-like light background or sleek slate dark background
+        ctx.fillStyle = isDark ? '#0b1120' : '#ffffff';
+        ctx.fillRect(0, 0, w, h);
 
-        // Subtle radial background vignette
-        const grad = ctx.createRadialGradient(width / 2, height / 2, 20, width / 2, height / 2, Math.max(width, height) * 0.7);
-        grad.addColorStop(0, '#0f172a');
-        grad.addColorStop(1, '#070b14');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, width, height);
+        const minX = centerX - (w / 2) / scaleX;
+        const maxX = centerX + (w / 2) / scaleX;
+        const minY = centerY - (h / 2) / scaleY;
+        const maxY = centerY + (h / 2) / scaleY;
 
-        const stepX = getNiceGridStep(scaleX);
-        const stepY = getNiceGridStep(scaleY);
+        const originX = w / 2 - centerX * scaleX;
+        const originY = h / 2 + centerY * scaleY;
 
-        const minWX = centerX - (width / 2) / scaleX;
-        const maxWX = centerX + (width / 2) / scaleX;
-        const minWY = centerY - (height / 2) / scaleY;
-        const maxWY = centerY + (height / 2) / scaleY;
-
-        // Minor & Major Vertical Grid Lines
-        const startX = Math.floor(minWX / stepX) * stepX;
-        ctx.lineWidth = 1;
-        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.font = '500 11px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
 
-        const originScreenY = height / 2 + centerY * scaleY;
-        const originScreenX = width / 2 - centerX * scaleX;
-
-        for (let gx = startX; gx <= maxWX; gx += stepX) {
-          const sx = width / 2 + (gx - centerX) * scaleX;
-          const isAxis = Math.abs(gx) < stepX * 1e-4;
-          ctx.strokeStyle = isAxis ? 'rgba(148, 163, 184, 0.45)' : 'rgba(51, 65, 85, 0.35)';
-          ctx.lineWidth = isAxis ? 1.5 : 1;
+        // Vertical lines (every 1 unit)
+        for (let gx = Math.floor(minX); gx <= Math.ceil(maxX); gx++) {
+          const sx = w / 2 + (gx - centerX) * scaleX;
+          const isZero = gx === 0;
+          ctx.strokeStyle = isZero
+            ? (isDark ? 'rgba(148, 163, 184, 0.55)' : 'rgba(100, 116, 139, 0.55)')
+            : (isDark ? 'rgba(51, 65, 85, 0.45)' : 'rgba(226, 232, 240, 0.9)');
+          ctx.lineWidth = isZero ? 1.8 : 1;
           ctx.beginPath();
           ctx.moveTo(sx, 0);
-          ctx.lineTo(sx, height);
+          ctx.lineTo(sx, h);
           ctx.stroke();
 
-          if (!isAxis) {
-            ctx.fillStyle = '#64748b';
-            const labelY = Math.min(Math.max(originScreenY + 14, 14), height - 6);
-            const formatted = Math.abs(gx) < 1e-9 ? '0' : Number(gx.toFixed(4)).toString();
-            ctx.fillText(formatted, sx, labelY);
+          if (!isZero) {
+            ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
+            const labelY = Math.min(Math.max(originY + 15, 16), h - 6);
+            ctx.fillText(gx.toString(), sx, labelY);
           }
         }
 
-        // Horizontal Grid Lines
-        const startY = Math.floor(minWY / stepY) * stepY;
+        // Horizontal lines (every 1 unit)
         ctx.textAlign = 'right';
-        for (let gy = startY; gy <= maxWY; gy += stepY) {
-          const sy = height / 2 - (gy - centerY) * scaleY;
-          const isAxis = Math.abs(gy) < stepY * 1e-4;
-          ctx.strokeStyle = isAxis ? 'rgba(148, 163, 184, 0.45)' : 'rgba(51, 65, 85, 0.35)';
-          ctx.lineWidth = isAxis ? 1.5 : 1;
+        for (let gy = Math.floor(minY); gy <= Math.ceil(maxY); gy++) {
+          const sy = h / 2 - (gy - centerY) * scaleY;
+          const isZero = gy === 0;
+          ctx.strokeStyle = isZero
+            ? (isDark ? 'rgba(148, 163, 184, 0.55)' : 'rgba(100, 116, 139, 0.55)')
+            : (isDark ? 'rgba(51, 65, 85, 0.45)' : 'rgba(226, 232, 240, 0.9)');
+          ctx.lineWidth = isZero ? 1.8 : 1;
           ctx.beginPath();
           ctx.moveTo(0, sy);
-          ctx.lineTo(width, sy);
+          ctx.lineTo(w, sy);
           ctx.stroke();
 
-          if (!isAxis) {
-            ctx.fillStyle = '#64748b';
-            const labelX = Math.min(Math.max(originScreenX - 6, 28), width - 6);
-            const formatted = Math.abs(gy) < 1e-9 ? '0' : Number(gy.toFixed(4)).toString();
-            ctx.fillText(formatted, labelX, sy + 3);
+          if (!isZero) {
+            ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
+            const labelX = Math.min(Math.max(originX - 7, 24), w - 6);
+            ctx.fillText(gy.toString(), labelX, sy + 4);
           }
         }
 
-        // Axis titles
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '600 11px "JetBrains Mono", monospace';
+        // Friendly Axis Titles
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.font = '700 11px "Inter", sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(yLabel, Math.min(Math.max(originScreenX + 8, 10), width - 35), 16);
-        ctx.fillText('x', width - 16, Math.min(Math.max(originScreenY - 8, 16), height - 10));
+        ctx.fillText(yAxisName, Math.min(Math.max(originX + 8, 10), w - 85), 16);
       }
 
-      // Draw a cute stylized skateboarder / tangent surfer balanced on point P
-      function drawSlopeSurfer(ctx, screenX, screenY, slope, scaleX, scaleY) {
-        if (!state.showSurfer || !Number.isFinite(slope)) return;
-
-        // Visual angle on screen accounting for potentially different X and Y scales
-        const visualAngle = Math.atan2(-slope * scaleY, scaleX);
+      // =========================================================================
+      // 6. CHARACTER / VEHICLE SPRITE RENDERERS (SKATER, CAR, ROLLERCOASTER)
+      // =========================================================================
+      function drawRiderCharacter(ctx, sx, sy, slope, isFriend = false) {
+        const angle = Number.isFinite(slope)
+          ? Math.atan2(-slope * state.view.scaleY, state.view.scaleX)
+          : 0;
 
         ctx.save();
-        ctx.translate(screenX, screenY);
-        ctx.rotate(visualAngle);
+        ctx.translate(sx, sy);
+        ctx.rotate(angle);
 
-        // Offset slightly above the curve so wheels touch the tangent line
-        ctx.translate(0, -10);
+        // Color coding based on steepness: Green = Uphill (+), Amber = Flat (0), Coral = Downhill (-)
+        let boardColor = '#f59e0b'; // amber for flat
+        if (!isFriend && Number.isFinite(slope)) {
+          if (slope > 0.08) boardColor = '#10b981';
+          else if (slope < -0.08) boardColor = '#f43f5e';
+        }
+        if (isFriend) boardColor = '#d97706';
 
-        // Skateboard deck (glowing emerald/cyan)
-        ctx.strokeStyle = '#34d399';
-        ctx.lineWidth = 3;
+        // 1. Tangent Tilt Board / Track Beam (visibly shows instantaneous slope!)
+        ctx.strokeStyle = boardColor;
+        ctx.lineWidth = isFriend ? 3 : 4.5;
         ctx.lineCap = 'round';
+        const plankHalf = isFriend ? 22 : 34;
         ctx.beginPath();
-        ctx.moveTo(-16, 4);
-        ctx.quadraticCurveTo(-19, 1, -21, 0);
-        ctx.moveTo(-16, 4);
-        ctx.lineTo(16, 4);
-        ctx.quadraticCurveTo(19, 1, 21, 0);
+        ctx.moveTo(-plankHalf, -2);
+        ctx.lineTo(plankHalf, -2);
         ctx.stroke();
 
-        // Wheels
-        ctx.fillStyle = '#fbbf24';
+        if (state.analogy === 'car') {
+          // Friendly Compact Car
+          ctx.translate(0, -10);
+          ctx.fillStyle = isFriend ? '#f59e0b' : '#0284c7';
+          ctx.beginPath();
+          ctx.roundRect(-20, -6, 40, 12, 5);
+          ctx.fill();
+
+          // Roof
+          ctx.fillStyle = isFriend ? '#fef3c7' : '#bae6fd';
+          ctx.beginPath();
+          ctx.roundRect(-10, -14, 20, 9, 4);
+          ctx.fill();
+
+          // Wheels
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath();
+          ctx.arc(-12, 6, 4.5, 0, Math.PI * 2);
+          ctx.arc(12, 6, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (state.analogy === 'coaster') {
+          // Rollercoaster Cart with excited rider
+          ctx.translate(0, -10);
+          ctx.fillStyle = isFriend ? '#f59e0b' : '#e11d48';
+          ctx.beginPath();
+          ctx.roundRect(-18, -7, 36, 12, 6);
+          ctx.fill();
+
+          // Rider head + raised hands on steep drops!
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(0, -14, 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (!isFriend && slope < -0.5) {
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-4, -10);
+            ctx.lineTo(-9, -21);
+            ctx.moveTo(4, -10);
+            ctx.lineTo(9, -21);
+            ctx.stroke();
+          }
+        } else {
+          // Default: Skateboarder Character
+          ctx.translate(0, -9);
+          // Skateboard wheels
+          ctx.fillStyle = '#334155';
+          ctx.beginPath();
+          ctx.arc(-10, 4, 2.8, 0, Math.PI * 2);
+          ctx.arc(10, 4, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Legs & Body
+          ctx.strokeStyle = state.darkMode ? '#f8fafc' : '#1e293b';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(-6, 2);
+          ctx.lineTo(0, -8);
+          ctx.lineTo(6, 2);
+          ctx.moveTo(0, -8);
+          ctx.lineTo(0, -18);
+          // Arms out for balance
+          ctx.moveTo(-10, -14);
+          ctx.lineTo(10, -16);
+          ctx.stroke();
+
+          // Head
+          ctx.fillStyle = isFriend ? '#fbbf24' : '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(0, -23, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+
+        // Tag label above character
+        ctx.save();
+        ctx.font = '700 11px "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        const tagText = isFriend ? 'Friend' : 'You';
+        const tagW = isFriend ? 46 : 36;
+        ctx.fillStyle = isFriend ? '#d97706' : '#0284c7';
         ctx.beginPath();
-        ctx.arc(-10, 7, 2.5, 0, Math.PI * 2);
-        ctx.arc(10, 7, 2.5, 0, Math.PI * 2);
+        ctx.roundRect(sx - tagW / 2, sy - 54, tagW, 18, 9);
         ctx.fill();
 
-        // Rider stick-figure surfer with dynamic lean
-        const lean = Math.max(-0.35, Math.min(0.35, -slope * 0.12));
-        ctx.rotate(lean);
-
-        // Legs
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(-6, 3);
-        ctx.lineTo(-2, -6);
-        ctx.lineTo(0, -11);
-        ctx.moveTo(6, 3);
-        ctx.lineTo(3, -6);
-        ctx.lineTo(0, -11);
-        ctx.stroke();
-
-        // Torso
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(0, -11);
-        ctx.lineTo(0, -22);
-        ctx.stroke();
-
-        // Arms out for balance
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(-11, -18);
-        ctx.lineTo(0, -20);
-        ctx.lineTo(11, -22);
-        ctx.stroke();
-
-        // Head + Helmet
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath();
-        ctx.arc(0, -27, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Scarf / motion trail showing slope sign
-        ctx.strokeStyle = slope > 0.05 ? '#34d399' : slope < -0.05 ? '#fb7185' : '#a78bfa';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(-3, -23);
-        ctx.quadraticCurveTo(-10, -24, -15, -21);
-        ctx.stroke();
-
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(tagText, sx, sy - 41);
         ctx.restore();
       }
 
       // =========================================================================
-      // 7. MAIN CANVAS RENDERING (f(x), SECANT, Δx/Δy TRIANGLE, TANGENT)
+      // 7. MAIN CANVAS RENDERING
       // =========================================================================
       function renderMainCanvas() {
         const w = mainCanvas.clientWidth;
         const h = mainCanvas.clientHeight;
         if (!w || !h) return;
 
-        drawCoordinateGrid(
-          mainCtx, w, h,
-          state.viewMain.centerX, state.viewMain.centerY,
-          state.viewMain.scaleX, state.viewMain.scaleY,
-          'f(x)'
-        );
+        const yLabel = state.analogy === 'car' ? 'Distance' : 'Height';
+        drawCleanGrid(mainCtx, w, h, state.view.centerX, state.view.centerY, state.view.scaleX, state.view.scaleY, yLabel);
 
-        // 1. Plot f(x) curve with smooth high-resolution sampling
+        const isDark = state.darkMode;
+
+        // 1. Draw Shaded Hill Terrain underneath the curve
         mainCtx.save();
-        mainCtx.strokeStyle = '#22d3ee';
-        mainCtx.lineWidth = 3;
-        mainCtx.shadowColor = 'rgba(34, 211, 238, 0.45)';
-        mainCtx.shadowBlur = 10;
         mainCtx.beginPath();
-
-        let penDown = false;
-        const stepPx = 2;
-        for (let sx = 0; sx <= w; sx += stepPx) {
-          const wx = screenToWorldMain(sx, 0).x;
+        let started = false;
+        for (let sx = 0; sx <= w; sx += 3) {
+          const wx = toWorld(sx, 0).x;
           const wy = state.f(wx);
-          if (!Number.isFinite(wy) || Math.abs(wy) > 1e5) {
-            penDown = false;
+          if (!Number.isFinite(wy)) continue;
+          const sy = toScreen(wx, wy).y;
+          if (!started) {
+            mainCtx.moveTo(sx, h);
+            mainCtx.lineTo(sx, sy);
+            started = true;
+          } else {
+            mainCtx.lineTo(sx, sy);
+          }
+        }
+        if (started) {
+          mainCtx.lineTo(w, h);
+          mainCtx.closePath();
+          const hillGrad = mainCtx.createLinearGradient(0, 0, 0, h);
+          hillGrad.addColorStop(0, isDark ? 'rgba(14, 165, 233, 0.16)' : 'rgba(14, 165, 233, 0.12)');
+          hillGrad.addColorStop(1, isDark ? 'rgba(14, 165, 233, 0.01)' : 'rgba(14, 165, 233, 0.01)');
+          mainCtx.fillStyle = hillGrad;
+          mainCtx.fill();
+        }
+        mainCtx.restore();
+
+        // 2. Draw Main Curve Path
+        mainCtx.save();
+        mainCtx.strokeStyle = '#0284c7';
+        mainCtx.lineWidth = 4;
+        mainCtx.lineCap = 'round';
+        mainCtx.beginPath();
+        let pen = false;
+        for (let sx = 0; sx <= w; sx += 2) {
+          const wx = toWorld(sx, 0).x;
+          const wy = state.f(wx);
+          if (!Number.isFinite(wy) || Math.abs(wy) > 1e4) {
+            pen = false;
             continue;
           }
-          const sy = worldToScreenMain(wx, wy).y;
-          if (sy < -500 || sy > h + 500) {
-            penDown = false;
-            continue;
-          }
-          if (!penDown) {
+          const sy = toScreen(wx, wy).y;
+          if (!pen) {
             mainCtx.moveTo(sx, sy);
-            penDown = true;
+            pen = true;
           } else {
             mainCtx.lineTo(sx, sy);
           }
@@ -922,46 +879,65 @@
         mainCtx.stroke();
         mainCtx.restore();
 
-        // Evaluate key points P(x, f(x)) and Q(x+h, f(x+h))
         const x1 = state.x;
         const y1 = state.f(x1);
-        const x2 = state.x + state.h;
-        const y2 = state.f(x2);
-        const exactSlope = computeDerivative(state.f, x1);
-
+        const exactSlope = getExactSlope(state.f, x1);
         if (!Number.isFinite(y1)) return;
 
-        const pScreen = worldToScreenMain(x1, y1);
+        const p1 = toScreen(x1, y1);
 
-        // Vertical drop line from x-axis to P for clear coordinate grounding
-        const axisY = worldToScreenMain(0, 0).y;
-        mainCtx.save();
-        mainCtx.strokeStyle = 'rgba(34, 211, 238, 0.25)';
-        mainCtx.setLineDash([4, 4]);
-        mainCtx.lineWidth = 1;
-        mainCtx.beginPath();
-        mainCtx.moveTo(pScreen.x, axisY);
-        mainCtx.lineTo(pScreen.x, pScreen.y);
-        mainCtx.stroke();
-        mainCtx.restore();
-
-        // 2. Draw True Tangent Line at P (Emerald Green)
-        if (Number.isFinite(exactSlope)) {
-          const spanWorld = (w / state.viewMain.scaleX) * 1.2;
-          const tx1 = x1 - spanWorld;
-          const ty1 = y1 - exactSlope * spanWorld;
-          const tx2 = x1 + spanWorld;
-          const ty2 = y1 + exactSlope * spanWorld;
-
-          const tStart = worldToScreenMain(tx1, ty1);
-          const tEnd = worldToScreenMain(tx2, ty2);
+        // 3. Draw Rise & Run Helper Triangle (shows "1 step right -> slope steps up/down")
+        if (!state.showFriend && Number.isFinite(exactSlope)) {
+          const runWorld = 1.0;
+          const riseWorld = exactSlope * runWorld;
+          const pCorner = toScreen(x1 + runWorld, y1);
+          const pTip = toScreen(x1 + runWorld, y1 + riseWorld);
 
           mainCtx.save();
-          mainCtx.strokeStyle = '#10b981';
+          // Run arrow (horizontal 1 unit)
+          mainCtx.strokeStyle = isDark ? '#94a3b8' : '#64748b';
+          mainCtx.lineWidth = 2;
+          mainCtx.setLineDash([4, 3]);
+          mainCtx.beginPath();
+          mainCtx.moveTo(p1.x, p1.y);
+          mainCtx.lineTo(pCorner.x, pCorner.y);
+          mainCtx.stroke();
+
+          // Rise arrow (vertical slope units)
+          const riseColor = exactSlope > 0.05 ? '#10b981' : exactSlope < -0.05 ? '#f43f5e' : '#f59e0b';
+          mainCtx.strokeStyle = riseColor;
+          mainCtx.beginPath();
+          mainCtx.moveTo(pCorner.x, pCorner.y);
+          mainCtx.lineTo(pTip.x, pTip.y);
+          mainCtx.stroke();
+          mainCtx.setLineDash([]);
+
+          // Plain English Labels on Triangle
+          mainCtx.fillStyle = isDark ? '#cbd5e1' : '#334155';
+          mainCtx.font = '700 11px "Inter", sans-serif';
+          mainCtx.textAlign = 'center';
+          mainCtx.fillText('1 step right', (p1.x + pCorner.x) / 2, pCorner.y + (exactSlope >= 0 ? 15 : -8));
+
+          if (Math.abs(exactSlope) > 0.15) {
+            mainCtx.fillStyle = riseColor;
+            mainCtx.textAlign = 'left';
+            const signStr = exactSlope > 0 ? `+${exactSlope.toFixed(1)}` : exactSlope.toFixed(1);
+            mainCtx.fillText(`${signStr} ${exactSlope > 0 ? 'up' : 'down'}`, pCorner.x + 7, (pCorner.y + pTip.y) / 2 + 4);
+          }
+          mainCtx.restore();
+        }
+
+        // 4. Draw Extended Tangent Line (Your Instant Steepness Line)
+        if (Number.isFinite(exactSlope)) {
+          const span = 6;
+          const tStart = toScreen(x1 - span, y1 - exactSlope * span);
+          const tEnd = toScreen(x1 + span, y1 + exactSlope * span);
+          const lineCol = exactSlope > 0.08 ? '#10b981' : exactSlope < -0.08 ? '#f43f5e' : '#f59e0b';
+
+          mainCtx.save();
+          mainCtx.strokeStyle = lineCol;
           mainCtx.lineWidth = 2.5;
-          mainCtx.setLineDash([8, 5]);
-          mainCtx.shadowColor = 'rgba(16, 185, 129, 0.55)';
-          mainCtx.shadowBlur = 10;
+          mainCtx.setLineDash([7, 5]);
           mainCtx.beginPath();
           mainCtx.moveTo(tStart.x, tStart.y);
           mainCtx.lineTo(tEnd.x, tEnd.y);
@@ -969,888 +945,676 @@
           mainCtx.restore();
         }
 
-        // 3. Draw Secant Line & Right-Triangle (Δx, Δy) if Q is valid and h != 0
-        if (Number.isFinite(y2) && Math.abs(state.h) > 1e-6) {
-          const qScreen = worldToScreenMain(x2, y2);
-          const cornerScreen = worldToScreenMain(x2, y1); // Right-angle vertex at (x+h, f(x))
+        // 5. Two-Point Trick: Friend & Average Slope Line
+        if (state.showFriend) {
+          const x2 = x1 + state.h;
+          const y2 = state.f(x2);
+          if (Number.isFinite(y2)) {
+            const p2 = toScreen(x2, y2);
+            const avgSlope = (y2 - y1) / state.h;
 
-          const secantSlope = (y2 - y1) / state.h;
+            // Extended Average Slope Line (Amber)
+            const span = 6;
+            const sStart = toScreen(x1 - span, y1 - avgSlope * span);
+            const sEnd = toScreen(x1 + span, y1 + avgSlope * span);
 
-          // Extended Secant Line (Amber / Orange)
-          const spanWorld = (w / state.viewMain.scaleX) * 1.2;
-          const sx1 = x1 - spanWorld;
-          const sy1 = y1 - secantSlope * spanWorld;
-          const sx2 = x1 + spanWorld;
-          const sy2 = y1 + secantSlope * spanWorld;
-          const sStart = worldToScreenMain(sx1, sy1);
-          const sEnd = worldToScreenMain(sx2, sy2);
-
-          mainCtx.save();
-          mainCtx.strokeStyle = '#f59e0b';
-          mainCtx.lineWidth = 2.2;
-          mainCtx.beginPath();
-          mainCtx.moveTo(sStart.x, sStart.y);
-          mainCtx.lineTo(sEnd.x, sEnd.y);
-          mainCtx.stroke();
-          mainCtx.restore();
-
-          // Shaded Rise/Run Right Triangle
-          mainCtx.save();
-          mainCtx.fillStyle = 'rgba(245, 158, 11, 0.12)';
-          mainCtx.beginPath();
-          mainCtx.moveTo(pScreen.x, pScreen.y);
-          mainCtx.lineTo(cornerScreen.x, cornerScreen.y);
-          mainCtx.lineTo(qScreen.x, qScreen.y);
-          mainCtx.closePath();
-          mainCtx.fill();
-
-          // Run leg (Δx = h)
-          mainCtx.strokeStyle = '#fbbf24';
-          mainCtx.lineWidth = 2;
-          mainCtx.setLineDash([4, 3]);
-          mainCtx.beginPath();
-          mainCtx.moveTo(pScreen.x, pScreen.y);
-          mainCtx.lineTo(cornerScreen.x, cornerScreen.y);
-          mainCtx.stroke();
-
-          // Rise leg (Δy = f(x+h) - f(x))
-          mainCtx.strokeStyle = '#fb923c';
-          mainCtx.beginPath();
-          mainCtx.moveTo(cornerScreen.x, cornerScreen.y);
-          mainCtx.lineTo(qScreen.x, qScreen.y);
-          mainCtx.stroke();
-          mainCtx.setLineDash([]);
-
-          // Right-angle square indicator if legs are large enough
-          const dxPx = cornerScreen.x - pScreen.x;
-          const dyPx = qScreen.y - cornerScreen.y;
-          if (Math.abs(dxPx) > 16 && Math.abs(dyPx) > 16) {
-            const sq = 8;
-            const signX = dxPx > 0 ? -1 : 1;
-            const signY = dyPx > 0 ? 1 : -1;
-            mainCtx.strokeStyle = 'rgba(251, 191, 36, 0.6)';
-            mainCtx.lineWidth = 1.2;
+            mainCtx.save();
+            mainCtx.strokeStyle = '#f59e0b';
+            mainCtx.lineWidth = 3;
             mainCtx.beginPath();
-            mainCtx.moveTo(cornerScreen.x + signX * sq, cornerScreen.y);
-            mainCtx.lineTo(cornerScreen.x + signX * sq, cornerScreen.y + signY * sq);
-            mainCtx.lineTo(cornerScreen.x, cornerScreen.y + signY * sq);
+            mainCtx.moveTo(sStart.x, sStart.y);
+            mainCtx.lineTo(sEnd.x, sEnd.y);
             mainCtx.stroke();
-          }
 
-          // Labels for Δx and Δy on the triangle
-          if (Math.abs(dxPx) > 28) {
-            mainCtx.fillStyle = '#fcd34d';
-            mainCtx.font = '600 11px "JetBrains Mono", monospace';
-            mainCtx.textAlign = 'center';
-            const labelOffsetY = dyPx <= 0 ? 15 : -8;
-            mainCtx.fillText(`Δx = ${state.h.toFixed(2)}`, (pScreen.x + cornerScreen.x) / 2, cornerScreen.y + labelOffsetY);
-          }
+            // Shaded Rise/Run between You and Friend
+            const pCorner = toScreen(x2, y1);
+            mainCtx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+            mainCtx.beginPath();
+            mainCtx.moveTo(p1.x, p1.y);
+            mainCtx.lineTo(pCorner.x, pCorner.y);
+            mainCtx.lineTo(p2.x, p2.y);
+            mainCtx.closePath();
+            mainCtx.fill();
 
-          if (Math.abs(dyPx) > 22) {
-            mainCtx.fillStyle = '#fdba74';
-            mainCtx.font = '600 11px "JetBrains Mono", monospace';
-            mainCtx.textAlign = dxPx >= 0 ? 'left' : 'right';
-            const labelOffsetX = dxPx >= 0 ? 8 : -8;
-            mainCtx.fillText(`Δy = ${(y2 - y1).toFixed(2)}`, cornerScreen.x + labelOffsetX, (cornerScreen.y + qScreen.y) / 2 + 4);
-          }
-          mainCtx.restore();
+            mainCtx.strokeStyle = '#d97706';
+            mainCtx.lineWidth = 1.8;
+            mainCtx.setLineDash([4, 3]);
+            mainCtx.beginPath();
+            mainCtx.moveTo(p1.x, p1.y);
+            mainCtx.lineTo(pCorner.x, pCorner.y);
+            mainCtx.lineTo(p2.x, p2.y);
+            mainCtx.stroke();
+            mainCtx.restore();
 
-          // Point Q Marker
+            // Draw Friend Character
+            drawRiderCharacter(mainCtx, p2.x, p2.y, getExactSlope(state.f, x2), true);
+          }
+        }
+
+        // 6. Draw Primary Rider Character ("You")
+        drawRiderCharacter(mainCtx, p1.x, p1.y, exactSlope, false);
+
+        // 7. Confetti celebration particles
+        for (let i = state.confetti.length - 1; i >= 0; i--) {
+          const c = state.confetti[i];
           mainCtx.save();
-          mainCtx.fillStyle = '#f59e0b';
-          mainCtx.strokeStyle = '#090d16';
-          mainCtx.lineWidth = 2.5;
-          mainCtx.beginPath();
-          mainCtx.arc(qScreen.x, qScreen.y, 7, 0, Math.PI * 2);
-          mainCtx.fill();
-          mainCtx.stroke();
-
-          // Q Label
-          mainCtx.fillStyle = '#fef3c7';
-          mainCtx.font = 'bold 11px "JetBrains Mono", monospace';
-          mainCtx.textAlign = 'left';
-          mainCtx.fillText(`Q(x+h)`, qScreen.x + 10, qScreen.y - 8);
+          mainCtx.globalAlpha = Math.max(0, c.life);
+          mainCtx.fillStyle = c.color;
+          mainCtx.fillRect(c.x, c.y, c.size, c.size);
           mainCtx.restore();
         }
-
-        // 4. Draw Slope Surfer at Point P
-        drawSlopeSurfer(mainCtx, pScreen.x, pScreen.y, exactSlope, state.viewMain.scaleX, state.viewMain.scaleY);
-
-        // 5. Draw Point P Marker (Cyan glowing handle)
-        mainCtx.save();
-        mainCtx.fillStyle = '#22d3ee';
-        mainCtx.strokeStyle = '#090d16';
-        mainCtx.lineWidth = 2.5;
-        mainCtx.shadowColor = 'rgba(34, 211, 238, 0.9)';
-        mainCtx.shadowBlur = 12;
-        mainCtx.beginPath();
-        mainCtx.arc(pScreen.x, pScreen.y, 8, 0, Math.PI * 2);
-        mainCtx.fill();
-        mainCtx.stroke();
-
-        // P Label
-        mainCtx.shadowBlur = 0;
-        mainCtx.fillStyle = '#cffafe';
-        mainCtx.font = 'bold 12px "JetBrains Mono", monospace';
-        mainCtx.textAlign = 'right';
-        mainCtx.fillText(`P(${x1.toFixed(2)}, ${y1.toFixed(2)})`, pScreen.x - 12, pScreen.y + 16);
-        mainCtx.restore();
       }
 
       // =========================================================================
-      // 8. SECONDARY DERIVATIVE GRAPH RENDERING (f'(x))
+      // 8. LOWER CANVAS: STEEPNESS TRACKER MAP (DERIVATIVE CURVE)
       // =========================================================================
-      function renderDerivCanvas() {
-        const w = derivCanvas.clientWidth;
-        const h = derivCanvas.clientHeight;
+      function renderTrackerCanvas() {
+        const w = trackerCanvas.clientWidth;
+        const h = trackerCanvas.clientHeight;
         if (!w || !h) return;
 
-        drawCoordinateGrid(
-          derivCtx, w, h,
-          state.viewMain.centerX, state.viewDeriv.centerY,
-          state.viewMain.scaleX, state.viewDeriv.scaleY,
-          "f'(x)"
-        );
+        const label = state.showJargon ? "f'(x)" : 'Steepness';
+        drawCleanGrid(trackerCtx, w, h, state.view.centerX, state.trackerView.centerY, state.view.scaleX, state.trackerView.scaleY, label);
 
-        // Record current point into visited trail
-        const exactSlope = computeDerivative(state.f, state.x);
+        const exactSlope = getExactSlope(state.f, state.x);
         if (Number.isFinite(exactSlope)) {
-          const bucketKey = Math.round(state.x * 50) / 50;
-          state.derivativeTrail.set(bucketKey, { x: state.x, y: exactSlope });
+          const key = Math.round(state.x * 40) / 40;
+          state.trail.set(key, { x: state.x, y: exactSlope });
         }
 
-        // 1. Subtle ghost curve of full f'(x) so user sees the global structure
-        derivCtx.save();
-        derivCtx.strokeStyle = 'rgba(16, 185, 129, 0.25)';
-        derivCtx.lineWidth = 2;
-        derivCtx.setLineDash([4, 4]);
-        derivCtx.beginPath();
-        let penDown = false;
+        // Subtle preview dashed curve of entire steepness map
+        trackerCtx.save();
+        trackerCtx.strokeStyle = state.darkMode ? 'rgba(16, 185, 129, 0.25)' : 'rgba(16, 185, 129, 0.3)';
+        trackerCtx.lineWidth = 2;
+        trackerCtx.setLineDash([4, 4]);
+        trackerCtx.beginPath();
+        let pen = false;
         for (let sx = 0; sx <= w; sx += 3) {
-          const wx = screenToWorldMain(sx, 0).x;
-          const dy = computeDerivative(state.f, wx);
-          if (!Number.isFinite(dy) || Math.abs(dy) > 1e4) {
-            penDown = false;
-            continue;
-          }
-          const sy = worldToScreenDeriv(wx, dy).y;
-          if (sy < -300 || sy > h + 300) {
-            penDown = false;
-            continue;
-          }
-          if (!penDown) {
-            derivCtx.moveTo(sx, sy);
-            penDown = true;
-          } else {
-            derivCtx.lineTo(sx, sy);
-          }
+          const wx = toWorld(sx, 0).x;
+          const dy = getExactSlope(state.f, wx);
+          if (!Number.isFinite(dy) || Math.abs(dy) > 1e3) { pen = false; continue; }
+          const sy = toTrackerScreen(wx, dy).y;
+          if (!pen) { trackerCtx.moveTo(sx, sy); pen = true; }
+          else trackerCtx.lineTo(sx, sy);
         }
-        derivCtx.stroke();
-        derivCtx.restore();
+        trackerCtx.stroke();
+        trackerCtx.restore();
 
-        // 2. Bright glowing traced curve from user's exploration trail
-        const sortedTrail = Array.from(state.derivativeTrail.values()).sort((a, b) => a.x - b.x);
-        if (sortedTrail.length > 1) {
-          derivCtx.save();
-          derivCtx.strokeStyle = '#10b981';
-          derivCtx.lineWidth = 3;
-          derivCtx.shadowColor = 'rgba(16, 185, 129, 0.6)';
-          derivCtx.shadowBlur = 8;
-          derivCtx.beginPath();
+        // Solid trail drawn wherever the user has ridden
+        const sorted = Array.from(state.trail.values()).sort((a, b) => a.x - b.x);
+        if (sorted.length > 1) {
+          trackerCtx.save();
+          trackerCtx.strokeStyle = '#10b981';
+          trackerCtx.lineWidth = 3.5;
+          trackerCtx.beginPath();
           let started = false;
-          for (let i = 0; i < sortedTrail.length; i++) {
-            const pt = sortedTrail[i];
-            if (i > 0 && Math.abs(pt.x - sortedTrail[i - 1].x) > 0.25) {
-              started = false;
-            }
-            const sc = worldToScreenDeriv(pt.x, pt.y);
-            if (!started) {
-              derivCtx.moveTo(sc.x, sc.y);
-              started = true;
-            } else {
-              derivCtx.lineTo(sc.x, sc.y);
-            }
+          for (let i = 0; i < sorted.length; i++) {
+            if (i > 0 && Math.abs(sorted[i].x - sorted[i - 1].x) > 0.3) started = false;
+            const pt = toTrackerScreen(sorted[i].x, sorted[i].y);
+            if (!started) { trackerCtx.moveTo(pt.x, pt.y); started = true; }
+            else trackerCtx.lineTo(pt.x, pt.y);
           }
-          derivCtx.stroke();
-          derivCtx.restore();
+          trackerCtx.stroke();
+          trackerCtx.restore();
         }
 
-        // 3. Plot Secant Slope Approximation Dot (Amber) for visual comparison
-        const y1 = state.f(state.x);
-        const y2 = state.f(state.x + state.h);
-        if (Number.isFinite(y1) && Number.isFinite(y2) && Math.abs(state.h) > 1e-6) {
-          const secSlope = (y2 - y1) / state.h;
-          const secScreen = worldToScreenDeriv(state.x, secSlope);
-          derivCtx.save();
-          derivCtx.fillStyle = '#f59e0b';
-          derivCtx.beginPath();
-          derivCtx.arc(secScreen.x, secScreen.y, 4.5, 0, Math.PI * 2);
-          derivCtx.fill();
-          derivCtx.restore();
-        }
-
-        // 4. Plot Active Derivative Point (x, f'(x)) in Emerald
+        // Active Tracker Dot
         if (Number.isFinite(exactSlope)) {
-          const dScreen = worldToScreenDeriv(state.x, exactSlope);
-          const zeroY = worldToScreenDeriv(0, 0).y;
+          const dot = toTrackerScreen(state.x, exactSlope);
+          const zeroY = toTrackerScreen(state.x, 0).y;
+          const dotColor = exactSlope > 0.08 ? '#10b981' : exactSlope < -0.08 ? '#f43f5e' : '#f59e0b';
 
-          // Vertical stem connecting x-axis to f'(x)
-          derivCtx.save();
-          derivCtx.strokeStyle = 'rgba(16, 185, 129, 0.5)';
-          derivCtx.lineWidth = 1.5;
-          derivCtx.beginPath();
-          derivCtx.moveTo(dScreen.x, zeroY);
-          derivCtx.lineTo(dScreen.x, dScreen.y);
-          derivCtx.stroke();
+          trackerCtx.save();
+          trackerCtx.strokeStyle = dotColor;
+          trackerCtx.lineWidth = 2;
+          trackerCtx.beginPath();
+          trackerCtx.moveTo(dot.x, zeroY);
+          trackerCtx.lineTo(dot.x, dot.y);
+          trackerCtx.stroke();
 
-          // Glowing point
-          derivCtx.fillStyle = '#10b981';
-          derivCtx.strokeStyle = '#090d16';
-          derivCtx.lineWidth = 2;
-          derivCtx.shadowColor = 'rgba(16, 185, 129, 0.9)';
-          derivCtx.shadowBlur = 10;
-          derivCtx.beginPath();
-          derivCtx.arc(dScreen.x, dScreen.y, 6.5, 0, Math.PI * 2);
-          derivCtx.fill();
-          derivCtx.stroke();
-          derivCtx.restore();
+          trackerCtx.fillStyle = dotColor;
+          trackerCtx.strokeStyle = '#ffffff';
+          trackerCtx.lineWidth = 2.5;
+          trackerCtx.beginPath();
+          trackerCtx.arc(dot.x, dot.y, 7, 0, Math.PI * 2);
+          trackerCtx.fill();
+          trackerCtx.stroke();
+          trackerCtx.restore();
         }
       }
 
       // =========================================================================
-      // 9. CAR MOTION ANALOGY CANVAS RENDERING
+      // 9. ANALOG SPEEDOMETER / THRILL GAUGE RENDERING
       // =========================================================================
-      function renderCarCanvas() {
-        if (state.activeMode !== 'car') return;
-        const w = carCanvas.clientWidth;
-        const h = carCanvas.clientHeight;
-        if (!w || !h) return;
+      function renderGauge(slope) {
+        if (state.analogy === 'skater') return;
+        const w = gaugeCanvas.width;
+        const h = gaugeCanvas.height;
+        gaugeCtx.clearRect(0, 0, w, h);
 
-        carCtx.clearRect(0, 0, w, h);
+        const cx = w / 2;
+        const cy = h - 8;
+        const r = 42;
 
-        // Road surface
-        carCtx.fillStyle = '#0f172a';
-        carCtx.fillRect(0, 0, w, h);
+        // Dial arc
+        gaugeCtx.lineWidth = 8;
+        gaugeCtx.lineCap = 'round';
+        gaugeCtx.strokeStyle = state.darkMode ? '#334155' : '#cbd5e1';
+        gaugeCtx.beginPath();
+        gaugeCtx.arc(cx, cy, r, Math.PI, 0);
+        gaugeCtx.stroke();
 
-        const roadY = h * 0.65;
-        carCtx.strokeStyle = '#334155';
-        carCtx.lineWidth = 2;
-        carCtx.beginPath();
-        carCtx.moveTo(20, roadY);
-        carCtx.lineTo(w - 20, roadY);
-        carCtx.stroke();
+        // Active value needle
+        const clamped = Math.max(-5, Math.min(5, Number.isFinite(slope) ? slope : 0));
+        const norm = (clamped + 5) / 10; // 0 to 1
+        const needleAngle = Math.PI + norm * Math.PI;
 
-        // Dashed lane markings
-        carCtx.strokeStyle = '#475569';
-        carCtx.setLineDash([12, 12]);
-        carCtx.beginPath();
-        carCtx.moveTo(20, roadY + 10);
-        carCtx.lineTo(w - 20, roadY + 10);
-        carCtx.stroke();
-        carCtx.setLineDash([]);
+        gaugeCtx.strokeStyle = clamped > 0.1 ? '#10b981' : clamped < -0.1 ? '#f43f5e' : '#f59e0b';
+        gaugeCtx.lineWidth = 3;
+        gaugeCtx.beginPath();
+        gaugeCtx.moveTo(cx, cy);
+        gaugeCtx.lineTo(cx + Math.cos(needleAngle) * (r - 6), cy + Math.sin(needleAngle) * (r - 6));
+        gaugeCtx.stroke();
 
-        // Map position f(x) onto track (-10m to +10m)
-        const pos = state.f(state.x);
-        const vel = computeDerivative(state.f, state.x);
-        const clampedPos = Number.isFinite(pos) ? Math.max(-10, Math.min(10, pos)) : 0;
-        const trackPadding = 55;
-        const usableW = w - trackPadding * 2;
-        const carX = trackPadding + ((clampedPos + 10) / 20) * usableW;
+        gaugeCtx.fillStyle = state.darkMode ? '#f8fafc' : '#0f172a';
+        gaugeCtx.beginPath();
+        gaugeCtx.arc(cx, cy, 5, 0, Math.PI * 2);
+        gaugeCtx.fill();
+      }
 
-        // Distance markers
-        carCtx.fillStyle = '#64748b';
-        carCtx.font = '10px "JetBrains Mono", monospace';
-        carCtx.textAlign = 'center';
-        [-10, -5, 0, 5, 10].forEach((m) => {
-          const mx = trackPadding + ((m + 10) / 20) * usableW;
-          carCtx.fillRect(mx - 1, roadY - 4, 2, 8);
-          carCtx.fillText(`${m}m`, mx, roadY + 24);
+      // =========================================================================
+      // 10. PLAIN-ENGLISH TRANSLATOR & LIVE UI READOUTS
+      // =========================================================================
+      function updateReadouts() {
+        const x = state.x;
+        const y = state.f(x);
+        const slope = getExactSlope(state.f, x);
+        const signSlope = Number.isFinite(slope) ? (slope >= 0 ? `+${slope.toFixed(2)}` : slope.toFixed(2)) : '—';
+
+        sliderX.value = Math.max(-3.5, Math.min(3.5, x));
+        document.getElementById('slider-x-val').textContent = x.toFixed(2);
+        sliderH.value = state.h;
+        document.getElementById('slider-h-val').textContent = state.h.toFixed(3);
+
+        document.getElementById('readout-pos').textContent = x.toFixed(2);
+        document.getElementById('readout-height').textContent = Number.isFinite(y) ? y.toFixed(2) : '—';
+        document.getElementById('readout-slope').textContent = signSlope;
+        document.getElementById('steepness-badge').textContent = state.showJargon
+          ? `f'(${x.toFixed(1)}) = ${signSlope}`
+          : `Steepness: ${signSlope}`;
+
+        // Mood pill & Plain-English Translator paragraph
+        const emojiEl = document.getElementById('mood-emoji');
+        const headEl = document.getElementById('mood-headline');
+        const subEl = document.getElementById('mood-subtext');
+        const storyEl = document.getElementById('plain-english-story');
+
+        if (!Number.isFinite(slope)) {
+          emojiEl.textContent = '🤔';
+          headEl.textContent = 'Undefined Spot';
+          subEl.textContent = 'Try sliding to another spot';
+        } else if (Math.abs(slope) < 0.06) {
+          emojiEl.textContent = '⚖️';
+          headEl.textContent = `Completely Flat! (0.00)`;
+          headEl.className = 'text-xs sm:text-sm font-extrabold text-amber-500';
+          subEl.textContent = 'Peak, valley, or flat level ground';
+          storyEl.innerHTML = `At <strong>x = ${x.toFixed(2)}</strong>, your tilt board is <strong>completely flat</strong>! You aren't going up or down right now, so the steepness (derivative) is <strong>0</strong>.`;
+        } else if (slope > 0) {
+          const steepWord = slope > 2.2 ? 'very steeply' : slope > 0.8 ? 'steadily' : 'gently';
+          emojiEl.textContent = slope > 2.2 ? '🚀' : '🧗';
+          headEl.textContent = `Climbing Uphill (${signSlope})`;
+          headEl.className = 'text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400';
+          subEl.textContent = `Going UP as you move right`;
+          storyEl.innerHTML = `At <strong>x = ${x.toFixed(2)}</strong>, you are climbing uphill <strong>${steepWord}</strong>. For every <strong>1 step right</strong>, you go <strong>${slope.toFixed(2)} steps up</strong>.`;
+        } else {
+          const dropWord = slope < -2.2 ? 'very fast' : slope < -0.8 ? 'steadily' : 'gently';
+          emojiEl.textContent = slope < -2.2 ? '🎢' : '⛷️';
+          headEl.textContent = `Going Downhill (${signSlope})`;
+          headEl.className = 'text-xs sm:text-sm font-extrabold text-rose-600 dark:text-rose-400';
+          subEl.textContent = `Going DOWN as you move right`;
+          storyEl.innerHTML = `At <strong>x = ${x.toFixed(2)}</strong>, you are heading downhill <strong>${dropWord}</strong>. For every <strong>1 step right</strong>, you drop <strong>${Math.abs(slope).toFixed(2)} steps down</strong>.`;
+        }
+
+        // Jargon box update
+        document.getElementById('jargon-fn-text').textContent = state.expr;
+        document.getElementById('jargon-deriv-val').textContent = Number.isFinite(slope) ? slope.toFixed(3) : 'undef';
+
+        // Two-point friend readout
+        if (state.showFriend) {
+          const y2 = state.f(x + state.h);
+          const avg = Number.isFinite(y2) ? (y2 - y) / state.h : slope;
+          document.getElementById('readout-avg-slope').textContent = Number.isFinite(avg) ? avg.toFixed(3) : '—';
+          document.getElementById('readout-exact-slope').textContent = Number.isFinite(slope) ? slope.toFixed(3) : '—';
+        }
+
+        // Analogy Gauge Updates
+        if (state.analogy === 'car') {
+          const mph = Math.round((Number.isFinite(slope) ? slope : 0) * 15);
+          const y2 = state.f(x + state.h);
+          const avgMph = Math.round((Number.isFinite(y2) ? (y2 - y) / state.h : slope) * 15);
+          document.getElementById('gauge-title').textContent = 'Live Car Speedometer';
+          document.getElementById('gauge-main-val').textContent = mph === 0
+            ? '0 mph (Stopped)'
+            : mph > 0 ? `+${mph} mph (Driving Forward)` : `${mph} mph (In Reverse!)`;
+          document.getElementById('gauge-avg-speed').textContent = `${avgMph >= 0 ? '+' : ''}${avgMph} mph`;
+          document.getElementById('gauge-inst-speed').textContent = `${mph >= 0 ? '+' : ''}${mph} mph`;
+          renderGauge(slope);
+        } else if (state.analogy === 'coaster') {
+          document.getElementById('gauge-title').textContent = 'Rollercoaster Thrill Meter';
+          if (Math.abs(slope) < 0.08) {
+            document.getElementById('gauge-main-val').textContent = '😲 Weightless at the Top!';
+          } else if (slope > 0) {
+            document.getElementById('gauge-main-val').textContent = `⛓️ Chain Lift Climbing (+${slope.toFixed(1)})`;
+          } else {
+            document.getElementById('gauge-main-val').textContent = ` scream Drop! (${slope.toFixed(1)})`;
+          }
+          renderGauge(slope);
+        }
+      }
+
+      // =========================================================================
+      // 11. DIRECT CANVAS DRAGGING (MOUSE & TOUCH)
+      // =========================================================================
+      function getCanvasPos(evt) {
+        const rect = mainCanvas.getBoundingClientRect();
+        const cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const cy = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return { x: cx - rect.left, y: cy - rect.top };
+      }
+
+      function onPointerDown(evt) {
+        evt.preventDefault();
+        state.isAutoRiding = false;
+        state.isZoomingIn = false;
+        const pos = getCanvasPos(evt);
+
+        const pYou = toScreen(state.x, state.f(state.x));
+        const distYou = Math.hypot(pos.x - pYou.x, pos.y - pYou.y);
+
+        if (state.showFriend) {
+          const pFriend = toScreen(state.x + state.h, state.f(state.x + state.h));
+          const distFriend = Math.hypot(pos.x - pFriend.x, pos.y - pFriend.y);
+          if (distFriend < 36 && distFriend < distYou) {
+            state.dragging = 'FRIEND';
+            mainCanvas.style.cursor = 'grabbing';
+            return;
+          }
+        }
+
+        // Allow clicking or dragging anywhere near the rider or along x to move smoothly
+        state.dragging = 'YOU';
+        mainCanvas.style.cursor = 'grabbing';
+        const wPos = toWorld(pos.x, pos.y);
+        state.x = Math.max(-3.8, Math.min(3.8, wPos.x));
+      }
+
+      function onPointerMove(evt) {
+        if (!state.dragging) return;
+        evt.preventDefault();
+        const pos = getCanvasPos(evt);
+        const wPos = toWorld(pos.x, pos.y);
+
+        if (state.dragging === 'YOU') {
+          state.x = Math.max(-3.8, Math.min(3.8, wPos.x));
+        } else if (state.dragging === 'FRIEND') {
+          const rawH = wPos.x - state.x;
+          state.h = Math.max(0.001, Math.min(3.0, rawH));
+        }
+      }
+
+      function onPointerUp() {
+        state.dragging = null;
+        mainCanvas.style.cursor = 'grab';
+      }
+
+      mainCanvas.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+
+      mainCanvas.addEventListener('touchstart', onPointerDown, { passive: false });
+      window.addEventListener('touchmove', onPointerMove, { passive: false });
+      window.addEventListener('touchend', onPointerUp);
+
+      // =========================================================================
+      // 12. GUIDED STORY STEPS ("LEARN FROM ZERO")
+      // =========================================================================
+      const STORY_STEPS = {
+        1: {
+          title: "Step 1: What is 'Slope'? It's Just Steepness!",
+          desc: "Imagine skating up a straight wooden ramp. Notice how the board's tilt never changes! For every <strong>1 step right</strong>, you go <strong>2 steps up</strong>. Drag the skater anywhere along the ramp—the steepness is always <strong>+2.0</strong>.",
+          fn: '2*x + 1',
+          x: 0.5,
+          friend: false,
+          tracker: false
+        },
+        2: {
+          title: "Step 2: Curved Hills Change Steepness Every Moment!",
+          desc: "Real hills curve! On this U-shaped bowl, the left side goes <strong>downhill (−)</strong>, the very bottom is <strong>completely flat (0)</strong>, and the right side climbs <strong>uphill (+)</strong>. Drag the skater across the bowl and watch the tilt board angle change!",
+          fn: 'x^2',
+          x: -1.4,
+          friend: false,
+          tracker: false
+        },
+        3: {
+          title: "Step 3: The Two-Point Trick (How Calculus Measures One Spot)",
+          desc: "To measure steepness at <strong>You</strong>, place a <strong>Friend</strong> ahead on the hill and draw a line between you two. Now click <strong>'Bring Friend Closer'</strong>—as the gap shrinks to zero, the average slope becomes your exact instant steepness!",
+          fn: 'x^2',
+          x: 0.8,
+          friend: true,
+          tracker: false
+        },
+        4: {
+          title: "Step 4: Meet the Derivative — Simply a 'Steepness Map'!",
+          desc: "Look at the green <strong>Steepness Tracker</strong> below! As you ride across this wave, it records your steepness at every spot. That entire green curve IS the <strong>derivative</strong>—a complete map of how steep the hill is everywhere!",
+          fn: 'sin(x)',
+          x: -2.0,
+          friend: false,
+          tracker: true
+        }
+      };
+
+      function setStoryStep(step) {
+        state.storyStep = step;
+        const info = STORY_STEPS[step];
+        document.getElementById('story-title').innerHTML = info.title;
+        document.getElementById('story-desc').innerHTML = info.desc;
+
+        document.querySelectorAll('.step-pill').forEach((btn) => {
+          const s = parseInt(btn.getAttribute('data-step'), 10);
+          btn.className = s === step
+            ? 'step-pill px-3 py-1 rounded-full text-xs font-bold bg-sky-600 text-white transition'
+            : 'step-pill px-3 py-1 rounded-full text-xs font-semibold surface-subtle text-slate-600 dark:text-slate-300 hover:border-sky-400 transition';
         });
 
-        // Draw Ghost Future Position at t + h
-        const futurePos = state.f(state.x + state.h);
-        if (Number.isFinite(futurePos)) {
-          const clampedFuture = Math.max(-10, Math.min(10, futurePos));
-          const ghostX = trackPadding + ((clampedFuture + 10) / 20) * usableW;
-          carCtx.save();
-          carCtx.globalAlpha = 0.35;
-          drawCarSprite(carCtx, ghostX, roadY - 12, '#f59e0b', 0);
-          carCtx.restore();
-        }
+        document.getElementById('prev-step-btn').disabled = step === 1;
+        document.getElementById('next-step-btn').textContent = step === 4 ? 'Finish & Play →' : 'Next Step →';
 
-        // Draw Active Car at s(t) = f(x)
-        drawCarSprite(carCtx, carX, roadY - 12, '#22d3ee', vel);
+        applyCurve(info.fn);
+        state.x = info.x;
+        setFriendVisibility(info.friend);
+        if (info.friend) state.h = 1.6;
+        document.getElementById('tracker-panel').classList.toggle('hidden', !info.tracker && state.activeTab === 'story');
+        setTimeout(resizeAllCanvases, 10);
       }
 
-      function drawCarSprite(ctx, cx, cy, color, velocity) {
-        ctx.save();
-        ctx.translate(cx, cy);
-
-        // Velocity vector arrow above car
-        if (Math.abs(velocity) > 0.05) {
-          const arrowLen = Math.max(-45, Math.min(45, velocity * 8));
-          ctx.strokeStyle = '#10b981';
-          ctx.fillStyle = '#10b981';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(0, -22);
-          ctx.lineTo(arrowLen, -22);
-          ctx.stroke();
-
-          const dir = arrowLen > 0 ? 1 : -1;
-          ctx.beginPath();
-          ctx.moveTo(arrowLen, -22);
-          ctx.lineTo(arrowLen - 6 * dir, -26);
-          ctx.lineTo(arrowLen - 6 * dir, -18);
-          ctx.closePath();
-          ctx.fill();
-        }
-
-        // Car body
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.roundRect(-22, -8, 44, 14, 5);
-        ctx.fill();
-
-        // Cabin
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.roundRect(-12, -16, 24, 10, 4);
-        ctx.fill();
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        // Wheels
-        ctx.fillStyle = '#e2e8f0';
-        ctx.beginPath();
-        ctx.arc(-13, 7, 5, 0, Math.PI * 2);
-        ctx.arc(13, 7, 5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
-      }
-
-      // =========================================================================
-      // 10. UI SYNCHRONIZATION & MATH READOUTS
-      // =========================================================================
-      function updateMathReadouts() {
-        const x = state.x;
-        const h = state.h;
-        const fx = state.f(x);
-        const fxh = state.f(x + h);
-        const exactDeriv = computeDerivative(state.f, x);
-
-        sliderX.value = Math.max(-5, Math.min(5, x));
-        inputX.value = x.toFixed(2);
-        sliderH.value = Math.max(-3, Math.min(3, h));
-        inputH.value = Math.abs(h) < 0.005 ? h.toFixed(4) : h.toFixed(2);
-
-        document.getElementById('deriv-readout-x').textContent = x.toFixed(2);
-        document.getElementById('deriv-readout-y').textContent = Number.isFinite(exactDeriv) ? exactDeriv.toFixed(3) : 'undef';
-
-        document.getElementById('math-x').textContent = x.toFixed(2);
-        document.getElementById('math-xh').textContent = (x + h).toFixed(2);
-        document.getElementById('math-fx').textContent = Number.isFinite(fx) ? fx.toFixed(4) : 'undef';
-        document.getElementById('math-fxh').textContent = Number.isFinite(fxh) ? fxh.toFixed(4) : 'undef';
-
-        const dy = fxh - fx;
-        const secantSlope = Math.abs(h) > 1e-9 ? dy / h : exactDeriv;
-
-        document.getElementById('math-dy').textContent = Number.isFinite(dy) ? (dy >= 0 ? `+${dy.toFixed(4)}` : dy.toFixed(4)) : 'undef';
-        document.getElementById('math-dx').textContent = h >= 0 ? `+${h.toFixed(4)}` : h.toFixed(4);
-        document.getElementById('math-ratio').textContent = Number.isFinite(dy)
-          ? `${dy.toFixed(3)} / ${Math.abs(h) < 0.005 ? h.toFixed(4) : h.toFixed(3)}`
-          : 'N/A';
-
-        document.getElementById('math-secant').textContent = Number.isFinite(secantSlope) ? secantSlope.toFixed(4) : 'undef';
-        document.getElementById('math-tangent').textContent = Number.isFinite(exactDeriv) ? exactDeriv.toFixed(4) : 'undef';
-
-        // Error computation
-        const err = Math.abs(secantSlope - exactDeriv);
-        document.getElementById('math-error').textContent = Number.isFinite(err) ? err.toFixed(6) : '—';
-        const errorPct = Number.isFinite(err) ? Math.min(100, (err / 3) * 100) : 0;
-        document.getElementById('error-bar').style.width = `${Math.max(2, errorPct)}%`;
-
-        // Human intuitive slope badge
-        const iconEl = document.getElementById('slope-direction-icon');
-        const labelEl = document.getElementById('slope-direction-label');
-        const descEl = document.getElementById('slope-human-desc');
-
-        if (!Number.isFinite(exactDeriv)) {
-          iconEl.textContent = '⚠️';
-          labelEl.textContent = 'Undefined Slope';
-          labelEl.className = 'font-semibold text-rose-400';
-          descEl.textContent = 'Function or derivative is undefined here';
-        } else if (Math.abs(exactDeriv) < 0.04) {
-          iconEl.textContent = '⚖️';
-          labelEl.textContent = "Flat / Turning Point (f'(x) ≈ 0)";
-          labelEl.className = 'font-semibold text-purple-300';
-          descEl.textContent = 'Local peak, valley, or flat inflection!';
-        } else if (exactDeriv > 0) {
-          iconEl.textContent = exactDeriv > 2 ? '🚀' : '📈';
-          labelEl.textContent = exactDeriv > 2 ? "Steep Uphill (f'(x) ≫ 0)" : "Climbing Uphill (f'(x) > 0)";
-          labelEl.className = 'font-semibold text-emerald-300';
-          descEl.textContent = `Rising ${exactDeriv.toFixed(2)} units per 1 unit right`;
-        } else {
-          iconEl.textContent = exactDeriv < -2 ? '🎢' : '📉';
-          labelEl.textContent = exactDeriv < -2 ? "Steep Downhill (f'(x) ≪ 0)" : "Going Downhill (f'(x) < 0)";
-          labelEl.className = 'font-semibold text-rose-300';
-          descEl.textContent = `Dropping ${Math.abs(exactDeriv).toFixed(2)} units per 1 unit right`;
-        }
-
-        // Dynamic insight text
-        const insightEl = document.getElementById('human-insight-text');
-        if (Number.isFinite(err) && err < 0.005) {
-          insightEl.innerHTML = `✨ <strong class="text-emerald-300">Limit Reached!</strong> With <span class="font-mono text-amber-300">h ≈ 0</span>, the secant slope (<span class="font-mono">${secantSlope.toFixed(4)}</span>) matches the exact derivative!`;
-        } else {
-          insightEl.innerHTML = `💡 Shrink <span class="font-mono text-amber-300">h</span> toward <span class="font-mono">0</span> to watch the secant line pivot until it kisses the curve at a single point!`;
-        }
-
-        // Update Car Analogy readouts if active
-        if (state.activeMode === 'car') {
-          document.getElementById('car-avg-speed').textContent = Number.isFinite(secantSlope) ? secantSlope.toFixed(2) : '0.00';
-          document.getElementById('car-h-val').textContent = h.toFixed(2);
-          document.getElementById('car-inst-speed').textContent = Number.isFinite(exactDeriv) ? exactDeriv.toFixed(2) : '0.00';
-          const motionState = document.getElementById('car-motion-state');
-          if (Math.abs(exactDeriv) < 0.05) motionState.textContent = 'Momentarily stopped (v = 0)';
-          else if (exactDeriv > 0) motionState.textContent = 'Driving forward (+ velocity)';
-          else motionState.textContent = 'Reversing backward (- velocity)';
-        }
-      }
-
-      // =========================================================================
-      // 11. INTERACTIVE MOUSE & TOUCH CONTROLS (DRAG P, DRAG Q, PAN, ZOOM)
-      // =========================================================================
-      function getPointerPos(canvas, evt) {
-        const rect = canvas.getBoundingClientRect();
-        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
-        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
-        return {
-          x: clientX - rect.left,
-          y: clientY - rect.top
-        };
-      }
-
-      function handleMainPointerDown(evt) {
-        evt.preventDefault();
-        stopAllAnimations();
-        const pos = getPointerPos(mainCanvas, evt);
-        state.lastMouse = pos;
-
-        const pScreen = worldToScreenMain(state.x, state.f(state.x));
-        const qScreen = worldToScreenMain(state.x + state.h, state.f(state.x + state.h));
-
-        const distP = Math.hypot(pos.x - pScreen.x, pos.y - pScreen.y);
-        const distQ = Math.hypot(pos.x - qScreen.x, pos.y - qScreen.y);
-
-        const hitRadius = 24; // generous for touch & mouse
-        if (distP <= hitRadius) {
-          state.draggingTarget = 'P';
-          mainCanvas.style.cursor = 'grabbing';
-        } else if (distQ <= hitRadius) {
-          state.draggingTarget = 'Q';
-          mainCanvas.style.cursor = 'grabbing';
-        } else {
-          state.draggingTarget = 'PAN_MAIN';
-          mainCanvas.style.cursor = 'move';
-        }
-      }
-
-      function handleMainPointerMove(evt) {
-        const pos = getPointerPos(mainCanvas, evt);
-
-        if (!state.draggingTarget) {
-          // Hover cursor feedback
-          const pScreen = worldToScreenMain(state.x, state.f(state.x));
-          const qScreen = worldToScreenMain(state.x + state.h, state.f(state.x + state.h));
-          const distP = Math.hypot(pos.x - pScreen.x, pos.y - pScreen.y);
-          const distQ = Math.hypot(pos.x - qScreen.x, pos.y - qScreen.y);
-          mainCanvas.style.cursor = (distP <= 20 || distQ <= 20) ? 'grab' : 'crosshair';
-          return;
-        }
-
-        evt.preventDefault();
-        const worldPos = screenToWorldMain(pos.x, pos.y);
-
-        if (state.draggingTarget === 'P') {
-          let newX = worldPos.x;
-          if (state.exprString === 'ln(x)' && newX <= 0.05) newX = 0.05;
-          state.x = Math.max(-15, Math.min(15, newX));
-        } else if (state.draggingTarget === 'Q') {
-          let targetQx = worldPos.x;
-          if (state.exprString === 'ln(x)' && targetQx <= 0.05) targetQx = 0.05;
-          let newH = targetQx - state.x;
-          if (Math.abs(newH) < 0.0005) newH = newH >= 0 ? 0.0005 : -0.0005;
-          state.h = Math.max(-10, Math.min(10, newH));
-        } else if (state.draggingTarget === 'PAN_MAIN') {
-          const dx = (pos.x - state.lastMouse.x) / state.viewMain.scaleX;
-          const dy = (pos.y - state.lastMouse.y) / state.viewMain.scaleY;
-          state.viewMain.centerX -= dx;
-          state.viewMain.centerY += dy;
-        }
-
-        state.lastMouse = pos;
-      }
-
-      function handlePointerUp() {
-        state.draggingTarget = null;
-        mainCanvas.style.cursor = 'crosshair';
-      }
-
-      mainCanvas.addEventListener('mousedown', handleMainPointerDown);
-      window.addEventListener('mousemove', handleMainPointerMove);
-      window.addEventListener('mouseup', handlePointerUp);
-
-      mainCanvas.addEventListener('touchstart', handleMainPointerDown, { passive: false });
-      window.addEventListener('touchmove', handleMainPointerMove, { passive: false });
-      window.addEventListener('touchend', handlePointerUp);
-
-      // Zoom with mouse wheel on Main Canvas
-      mainCanvas.addEventListener('wheel', (evt) => {
-        evt.preventDefault();
-        const zoomFactor = evt.deltaY < 0 ? 1.12 : 0.89;
-        state.viewMain.scaleX = Math.max(15, Math.min(300, state.viewMain.scaleX * zoomFactor));
-        state.viewMain.scaleY = Math.max(15, Math.min(300, state.viewMain.scaleY * zoomFactor));
-      }, { passive: false });
-
-      // Pan & Zoom on Derivative Canvas
-      derivCanvas.addEventListener('mousedown', (evt) => {
-        state.draggingTarget = 'PAN_DERIV';
-        state.lastMouse = getPointerPos(derivCanvas, evt);
+      document.querySelectorAll('.step-pill').forEach((btn) => {
+        btn.addEventListener('click', () => setStoryStep(parseInt(btn.getAttribute('data-step'), 10)));
       });
-      window.addEventListener('mousemove', (evt) => {
-        if (state.draggingTarget !== 'PAN_DERIV') return;
-        const pos = getPointerPos(derivCanvas, evt);
-        const dx = (pos.x - state.lastMouse.x) / state.viewMain.scaleX;
-        const dy = (pos.y - state.lastMouse.y) / state.viewDeriv.scaleY;
-        state.viewMain.centerX -= dx;
-        state.viewDeriv.centerY += dy;
-        state.lastMouse = pos;
+      document.getElementById('prev-step-btn').addEventListener('click', () => {
+        if (state.storyStep > 1) setStoryStep(state.storyStep - 1);
       });
-      derivCanvas.addEventListener('wheel', (evt) => {
-        evt.preventDefault();
-        const zoomFactor = evt.deltaY < 0 ? 1.12 : 0.89;
-        state.viewDeriv.scaleY = Math.max(8, Math.min(200, state.viewDeriv.scaleY * zoomFactor));
-      }, { passive: false });
+      document.getElementById('next-step-btn').addEventListener('click', () => {
+        if (state.storyStep < 4) setStoryStep(state.storyStep + 1);
+        else switchTab('game');
+      });
 
       // =========================================================================
-      // 12. CONTROLS, PRESETS & ANIMATION HANDLERS
+      // 13. TABS, CONTROLS & MINI-GAME
       // =========================================================================
-      function stopAllAnimations() {
-        state.isAnimatingLimit = false;
-        limitBtnText.textContent = 'Animate Limit: Shrink h → 0';
-        state.isSweepingX = false;
-        sweepIcon.textContent = '▶';
-        state.isDrivingCar = false;
-        document.getElementById('play-car-icon').textContent = '▶';
-        document.getElementById('play-car-text').textContent = 'Drive Time (t)';
+      function switchTab(tab) {
+        state.activeTab = tab;
+        const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-sky-600 text-white shadow-sm';
+        const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
+
+        document.getElementById('tab-story-btn').className = tab === 'story' ? activeCls : inactiveCls;
+        document.getElementById('tab-sandbox-btn').className = tab === 'sandbox' ? activeCls : inactiveCls;
+        document.getElementById('tab-game-btn').className = tab === 'game' ? activeCls : inactiveCls;
+
+        document.getElementById('story-banner').classList.toggle('hidden', tab !== 'story');
+        document.getElementById('game-banner').classList.toggle('hidden', tab !== 'game');
+        document.getElementById('tracker-panel').classList.toggle('hidden', tab === 'story' && state.storyStep < 4);
+
+        if (tab === 'story') setStoryStep(state.storyStep);
+        if (tab === 'game') loadGameLevel(state.gameLevel);
+        setTimeout(resizeAllCanvases, 10);
       }
+
+      document.getElementById('tab-story-btn').addEventListener('click', () => switchTab('story'));
+      document.getElementById('tab-sandbox-btn').addEventListener('click', () => switchTab('sandbox'));
+      document.getElementById('tab-game-btn').addEventListener('click', () => switchTab('game'));
+
+      function applyCurve(exprStr) {
+        try {
+          state.f = compileCurve(exprStr);
+          state.expr = exprStr;
+          state.trail.clear();
+          document.getElementById('custom-fn').value = exprStr;
+          document.getElementById('custom-fn-error').classList.add('hidden');
+        } catch (err) {
+          const errEl = document.getElementById('custom-fn-error');
+          errEl.textContent = err.message;
+          errEl.classList.remove('hidden');
+        }
+      }
+
+      document.querySelectorAll('.shape-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.shape-btn').forEach((b) => {
+            b.className = 'shape-btn p-2.5 rounded-xl text-left surface-subtle hover:border-sky-400 transition';
+          });
+          btn.className = 'shape-btn p-2.5 rounded-xl text-left border-2 border-sky-500 bg-sky-500/10 transition';
+          applyCurve(btn.getAttribute('data-fn'));
+        });
+      });
+
+      document.getElementById('apply-custom-fn').addEventListener('click', () => {
+        applyCurve(document.getElementById('custom-fn').value);
+      });
 
       sliderX.addEventListener('input', (e) => {
-        stopAllAnimations();
-        let val = parseFloat(e.target.value);
-        if (state.exprString === 'ln(x)' && val <= 0.05) val = 0.05;
-        state.x = val;
-      });
-
-      inputX.addEventListener('change', (e) => {
-        stopAllAnimations();
-        let val = parseFloat(e.target.value);
-        if (!Number.isFinite(val)) return;
-        if (state.exprString === 'ln(x)' && val <= 0.05) val = 0.05;
-        state.x = val;
+        state.isAutoRiding = false;
+        state.x = parseFloat(e.target.value);
       });
 
       sliderH.addEventListener('input', (e) => {
-        stopAllAnimations();
-        let val = parseFloat(e.target.value);
-        if (Math.abs(val) < 0.0001) val = val >= 0 ? 0.0001 : -0.0001;
-        state.h = val;
+        state.isZoomingIn = false;
+        state.h = parseFloat(e.target.value);
       });
 
-      inputH.addEventListener('change', (e) => {
-        stopAllAnimations();
-        let val = parseFloat(e.target.value);
-        if (!Number.isFinite(val)) return;
-        if (Math.abs(val) < 0.0001) val = 0.0001;
-        state.h = val;
-      });
-
-      // Function selection
-      function setFunction(exprStr, customDerivLabel = null) {
-        try {
-          const compiled = compileMathExpression(exprStr);
-          state.f = compiled;
-          state.exprString = exprStr;
-          state.derivativeTrail.clear();
-          fnErrorMsg.classList.add('hidden');
-
-          // Adjust x if ln(x)
-          if (exprStr === 'ln(x)' && state.x <= 0.1) {
-            state.x = 1.0;
-          }
-
-          const derivText = customDerivLabel || PRESET_DERIVATIVES[exprStr] || 'Numerical f\'(x)';
-          analyticDerivBadge.textContent = `f'(x) = ${derivText}`;
-        } catch (err) {
-          fnErrorMsg.textContent = err.message;
-          fnErrorMsg.classList.remove('hidden');
-        }
+      function setFriendVisibility(visible) {
+        state.showFriend = visible;
+        document.getElementById('friend-controls').classList.toggle('hidden', !visible);
+        document.getElementById('friend-drag-hint').classList.toggle('hidden', !visible);
+        document.getElementById('toggle-friend-btn').textContent = visible ? 'Hide Friend' : 'Show Friend';
       }
 
-      document.querySelectorAll('.fn-preset-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          stopAllAnimations();
-          document.querySelectorAll('.fn-preset-btn').forEach((b) => {
-            b.className = 'fn-preset-btn px-2.5 py-2 rounded-xl font-mono text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition';
-          });
-          btn.className = 'fn-preset-btn px-2.5 py-2 rounded-xl font-mono text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition';
+      document.getElementById('toggle-friend-btn').addEventListener('click', () => {
+        setFriendVisibility(!state.showFriend);
+      });
 
-          const fnStr = btn.getAttribute('data-fn');
-          const derivStr = btn.getAttribute('data-deriv');
-          customFnInput.value = fnStr;
-          setFunction(fnStr, derivStr);
+      document.getElementById('zoom-in-btn').addEventListener('click', () => {
+        if (state.h <= 0.02) state.h = 1.6;
+        state.zoomStartH = state.h;
+        state.zoomProgress = 0;
+        state.isZoomingIn = true;
+      });
+
+      document.getElementById('auto-ride-btn').addEventListener('click', () => {
+        state.isAutoRiding = !state.isAutoRiding;
+        document.getElementById('auto-ride-icon').textContent = state.isAutoRiding ? '⏸' : '▶';
+        document.getElementById('auto-ride-text').textContent = state.isAutoRiding ? 'Pause Ride' : 'Auto-Ride Along Curve';
+      });
+
+      document.getElementById('clear-tracker-btn').addEventListener('click', () => state.trail.clear());
+
+      // Analogy Switcher
+      document.querySelectorAll('.analogy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.analogy = btn.getAttribute('data-analogy');
+          document.querySelectorAll('.analogy-btn').forEach((b) => {
+            b.className = 'analogy-btn px-3 py-1.5 rounded-xl text-xs font-semibold surface-subtle text-slate-600 dark:text-slate-300 hover:border-sky-400 transition flex items-center gap-1.5';
+          });
+          btn.className = 'analogy-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white shadow-sm transition flex items-center gap-1.5';
+
+          const gaugeStrip = document.getElementById('analogy-gauge-strip');
+          gaugeStrip.classList.toggle('hidden', state.analogy === 'skater');
+          document.getElementById('car-compare-box').classList.toggle('hidden', state.analogy !== 'car');
+          setTimeout(resizeAllCanvases, 10);
         });
       });
 
-      applyFnBtn.addEventListener('click', () => {
-        stopAllAnimations();
-        setFunction(customFnInput.value);
+      // Jargon Toggle
+      document.getElementById('toggle-jargon-btn').addEventListener('click', () => {
+        state.showJargon = !state.showJargon;
+        document.getElementById('jargon-label').textContent = `Math Symbols: ${state.showJargon ? 'ON' : 'OFF'}`;
+        document.getElementById('jargon-box').classList.toggle('hidden', !state.showJargon);
+        document.querySelectorAll('.plain-term').forEach((el) => el.classList.toggle('hidden', state.showJargon));
+        document.querySelectorAll('.jargon-term').forEach((el) => el.classList.toggle('hidden', !state.showJargon));
       });
 
-      customFnInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          stopAllAnimations();
-          setFunction(customFnInput.value);
-        }
-      });
-
-      // Limit Animator Button (h -> 0)
-      animateLimitBtn.addEventListener('click', () => {
-        if (state.isAnimatingLimit) {
-          stopAllAnimations();
-          return;
-        }
-        stopAllAnimations();
-        if (Math.abs(state.h) < 0.05) {
-          state.h = 1.8;
-        }
-        state.limitAnimStartH = state.h;
-        state.limitAnimProgress = 0;
-        state.isAnimatingLimit = true;
-        limitBtnText.textContent = 'Shrinking h → 0... (Click to Stop)';
-      });
-
-      document.getElementById('reset-h-btn').addEventListener('click', () => {
-        stopAllAnimations();
-        state.h = 1.5;
-      });
-
-      document.getElementById('neg-h-btn').addEventListener('click', () => {
-        stopAllAnimations();
-        state.h = -state.h;
-      });
-
-      document.getElementById('tiny-h-btn').addEventListener('click', () => {
-        stopAllAnimations();
-        state.h = 0.0001;
-      });
-
-      // Auto-Sweep X Button
-      sweepXBtn.addEventListener('click', () => {
-        if (state.isSweepingX) {
-          stopAllAnimations();
-          return;
-        }
-        stopAllAnimations();
-        state.isSweepingX = true;
-        sweepIcon.textContent = '⏸';
-      });
-
-      // Clear Derivative Trail
-      document.getElementById('clear-trail-btn').addEventListener('click', () => {
-        state.derivativeTrail.clear();
-      });
-
-      // Reset Camera Viewport
-      document.getElementById('reset-view-btn').addEventListener('click', () => {
-        state.viewMain = { centerX: 0.5, centerY: 2.0, scaleX: 65, scaleY: 50 };
-        state.viewDeriv = { centerY: 0, scaleY: 32 };
-      });
-
-      // Slope Surfer Toggle
-      document.getElementById('toggle-surfer-btn').addEventListener('click', () => {
-        state.showSurfer = !state.showSurfer;
-        const statusEl = document.getElementById('surfer-status');
-        statusEl.textContent = state.showSurfer ? 'ON' : 'OFF';
-        statusEl.className = state.showSurfer ? 'font-mono text-emerald-400 font-semibold' : 'font-mono text-slate-500 font-semibold';
+      // Theme Toggle
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        document.documentElement.classList.toggle('dark', state.darkMode);
+        document.getElementById('theme-icon').textContent = state.darkMode ? '☀️' : '🌙';
       });
 
       // =========================================================================
-      // 13. MODE SWITCHING (LAB VIEW / CAR ANALOGY / SLOPE CHALLENGE)
+      // 14. BEGINNER MINI-GAME LEVELS
       // =========================================================================
-      const modeGraphBtn = document.getElementById('mode-graph-btn');
-      const modeCarBtn = document.getElementById('mode-car-btn');
-      const modeChallengeBtn = document.getElementById('mode-challenge-btn');
-      const carAnalogyPanel = document.getElementById('car-analogy-panel');
-      const challengePanel = document.getElementById('challenge-panel');
-
-      function switchMode(mode) {
-        state.activeMode = mode;
-        const activeClasses = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm flex items-center gap-1.5';
-        const inactiveClasses = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all flex items-center gap-1.5';
-
-        modeGraphBtn.className = mode === 'graph' ? activeClasses : inactiveClasses;
-        modeCarBtn.className = mode === 'car' ? activeClasses : inactiveClasses;
-        modeChallengeBtn.className = mode === 'challenge' ? activeClasses : inactiveClasses;
-
-        carAnalogyPanel.classList.toggle('hidden', mode !== 'car');
-        challengePanel.classList.toggle('hidden', mode !== 'challenge');
-
-        if (mode === 'challenge') {
-          loadChallenge(state.challengeIndex);
-        }
-        setTimeout(resizeCanvases, 10);
-      }
-
-      modeGraphBtn.addEventListener('click', () => switchMode('graph'));
-      modeCarBtn.addEventListener('click', () => switchMode('car'));
-      modeChallengeBtn.addEventListener('click', () => switchMode('challenge'));
-
-      // Car Drive Button
-      document.getElementById('play-car-btn').addEventListener('click', () => {
-        if (state.isDrivingCar) {
-          stopAllAnimations();
-          return;
-        }
-        stopAllAnimations();
-        state.isDrivingCar = true;
-        document.getElementById('play-car-icon').textContent = '⏸';
-        document.getElementById('play-car-text').textContent = 'Pause Drive';
-      });
-
-      // =========================================================================
-      // 14. INTERACTIVE SLOPE CHALLENGE MINI-GAME
-      // =========================================================================
-      const CHALLENGES = [
+      const GAME_LEVELS = [
         {
           fn: 'x^2',
-          deriv: '2x',
-          prompt: "Find the vertex of f(x) = x² where the instantaneous slope f'(x) = 0!",
-          hint: 'Drag point P to the bottom of the parabola so the green tangent line is flat.',
-          check: (x, slope) => Math.abs(slope) < 0.08
+          startX: -1.8,
+          prompt: 'Drag the rider to the exact bottom of the U-shaped bowl where steepness = 0!',
+          hint: 'Hint: Look at the tilt board—stop right when it becomes completely flat (0.00)!',
+          check: (x, slope) => Math.abs(slope) < 0.12
         },
         {
-          fn: 'x^3 - 3*x',
-          deriv: '3x² - 3',
-          prompt: "Find a local peak or valley on f(x) = x³ - 3x where f'(x) = 0!",
-          hint: 'Look at x = -1 (local maximum) or x = +1 (local minimum).',
-          check: (x, slope) => Math.abs(slope) < 0.1
+          fn: '0.4*x^3 - 1.8*x + 1.5',
+          startX: -2.2,
+          prompt: 'Find the top of the mountain peak where you pause before dropping (steepness = 0)!',
+          hint: 'Hint: Slide right until you reach the crest of the hill around x ≈ -1.22.',
+          check: (x, slope) => Math.abs(slope) < 0.14 && x < 0
         },
         {
           fn: 'x^2',
-          deriv: '2x',
-          prompt: "Move point P on f(x) = x² until the tangent slope f'(x) = +4.0!",
-          hint: 'Since f\'(x) = 2x, solve 2x = 4 to find the target x-coordinate.',
-          check: (x, slope) => Math.abs(slope - 4.0) < 0.12
+          startX: 0.2,
+          prompt: 'Climb up the right side until your steepness reaches +3.0!',
+          hint: 'Hint: Watch the green Steepness badge in the top-right panel as you slide right.',
+          check: (x, slope) => Math.abs(slope - 3.0) < 0.18
         },
         {
           fn: 'sin(x)',
-          deriv: 'cos(x)',
-          prompt: "On f(x) = sin(x), find a point where the slope f'(x) = -1 (steepest downhill)!",
-          hint: 'Where does cosine equal -1? Try x ≈ 3.14 (π) or -3.14 (-π).',
-          check: (x, slope) => Math.abs(slope - (-1.0)) < 0.06
+          startX: 1.5,
+          prompt: 'Find the steepest downhill plunge on this wave (steepness = -1.0)!',
+          hint: 'Hint: Slide right to the middle of the downward slope around x ≈ 3.14.',
+          check: (x, slope) => Math.abs(slope - (-1.0)) < 0.08
+        },
+        {
+          fn: '0.4*x^3 - 1.8*x + 1.5',
+          startX: 0.0,
+          prompt: 'Find the hidden valley bottom on the right side where steepness = 0!',
+          hint: 'Hint: Slide right past x = 1.0 until the tilt board levels out at the bottom.',
+          check: (x, slope) => Math.abs(slope) < 0.14 && x > 0.5
         }
       ];
 
-      function loadChallenge(idx) {
-        const ch = CHALLENGES[idx % CHALLENGES.length];
-        document.getElementById('challenge-num').textContent = idx + 1;
-        document.getElementById('challenge-prompt').textContent = ch.prompt;
-        document.getElementById('challenge-hint').textContent = ch.hint;
-        document.getElementById('challenge-feedback').classList.add('hidden');
-        customFnInput.value = ch.fn;
-        setFunction(ch.fn, ch.deriv);
+      function loadGameLevel(idx) {
+        const lvl = GAME_LEVELS[idx % GAME_LEVELS.length];
+        document.getElementById('game-level').textContent = (idx % GAME_LEVELS.length) + 1;
+        document.getElementById('game-prompt').textContent = lvl.prompt;
+        document.getElementById('game-hint').textContent = lvl.hint;
+        document.getElementById('game-feedback').classList.add('hidden');
+        applyCurve(lvl.fn);
+        state.x = lvl.startX;
       }
 
-      document.getElementById('check-challenge-btn').addEventListener('click', () => {
-        const ch = CHALLENGES[state.challengeIndex % CHALLENGES.length];
-        const currentSlope = computeDerivative(state.f, state.x);
-        const fb = document.getElementById('challenge-feedback');
+      function launchConfetti() {
+        const w = mainCanvas.clientWidth;
+        const h = mainCanvas.clientHeight;
+        const cols = ['#10b981', '#0284c7', '#f59e0b', '#ec4899'];
+        for (let i = 0; i < 45; i++) {
+          state.confetti.push({
+            x: w / 2 + (Math.random() - 0.5) * 140,
+            y: h / 2,
+            vx: (Math.random() - 0.5) * 300,
+            vy: -140 - Math.random() * 220,
+            size: 5 + Math.random() * 5,
+            color: cols[i % cols.length],
+            life: 1.0
+          });
+        }
+      }
+
+      document.getElementById('check-game-btn').addEventListener('click', () => {
+        const lvl = GAME_LEVELS[state.gameLevel % GAME_LEVELS.length];
+        const slope = getExactSlope(state.f, state.x);
+        const fb = document.getElementById('game-feedback');
         fb.classList.remove('hidden');
 
-        if (ch.check(state.x, currentSlope)) {
-          state.challengeScore += 100;
-          document.getElementById('challenge-score').textContent = state.challengeScore;
-          fb.className = 'mt-2.5 text-xs font-semibold px-3 py-2 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-          fb.textContent = `🎉 Spot on! At x = ${state.x.toFixed(2)}, f'(x) = ${currentSlope.toFixed(3)}. Loading next challenge...`;
+        if (lvl.check(state.x, slope)) {
+          state.gameScore += 100;
+          document.getElementById('game-score').textContent = state.gameScore;
+          fb.className = 'mt-3 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40';
+          fb.textContent = `🎉 Awesome job! At x = ${state.x.toFixed(2)}, your steepness is ${slope.toFixed(2)}. Loading next challenge...`;
+          launchConfetti();
           setTimeout(() => {
-            state.challengeIndex++;
-            loadChallenge(state.challengeIndex);
+            state.gameLevel++;
+            loadGameLevel(state.gameLevel);
           }, 1600);
         } else {
-          fb.className = 'mt-2.5 text-xs font-medium px-3 py-2 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40';
-          fb.textContent = `Not quite yet! Right now at x = ${state.x.toFixed(2)}, your tangent slope is f'(x) = ${currentSlope.toFixed(2)}. Keep adjusting P!`;
+          fb.className = 'mt-3 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40';
+          fb.textContent = `Almost! Right now your steepness is ${slope.toFixed(2)}. Keep sliding the rider and watch the tilt board!`;
         }
       });
 
-      document.getElementById('next-challenge-btn').addEventListener('click', () => {
-        state.challengeIndex++;
-        loadChallenge(state.challengeIndex);
+      document.getElementById('skip-game-btn').addEventListener('click', () => {
+        state.gameLevel++;
+        loadGameLevel(state.gameLevel);
       });
 
       // =========================================================================
-      // 15. MAIN 60FPS ANIMATION LOOP
+      // 15. 60FPS ANIMATION LOOP
       // =========================================================================
-      let lastTimestamp = 0;
+      let prevTime = 0;
 
-      function animateLoop(timestamp) {
-        const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05) || 0.016;
-        lastTimestamp = timestamp;
+      function animate(now) {
+        const dt = Math.min((now - prevTime) / 1000, 0.05) || 0.016;
+        prevTime = now;
 
-        // 1. Limit Animator (h -> 0 smoothly with exponential ease)
-        if (state.isAnimatingLimit) {
-          state.limitAnimProgress += dt * 0.55;
-          if (state.limitAnimProgress >= 1) {
-            state.h = state.limitAnimStartH >= 0 ? 0.0001 : -0.0001;
-            state.isAnimatingLimit = false;
-            limitBtnText.textContent = 'Animate Limit: Shrink h → 0';
+        // Smooth Zoom-In Animation (h -> 0.001)
+        if (state.isZoomingIn) {
+          state.zoomProgress += dt * 0.55;
+          if (state.zoomProgress >= 1) {
+            state.h = 0.001;
+            state.isZoomingIn = false;
           } else {
-            // Smooth cubic ease-out shrinking h toward 0.0001
-            const ease = 1 - Math.pow(1 - state.limitAnimProgress, 3);
-            const targetH = state.limitAnimStartH >= 0 ? 0.0001 : -0.0001;
-            state.h = state.limitAnimStartH + (targetH - state.limitAnimStartH) * ease;
+            const ease = 1 - Math.pow(1 - state.zoomProgress, 3);
+            state.h = state.zoomStartH + (0.001 - state.zoomStartH) * ease;
           }
         }
 
-        // 2. Auto-Sweep X along curve to trace f'(x)
-        if (state.isSweepingX || state.isDrivingCar) {
-          const minX = state.exprString === 'ln(x)' ? 0.2 : -3.5;
-          const maxX = 3.5;
-          state.x += state.sweepDirection * dt * 1.1;
-          if (state.x >= maxX) {
-            state.x = maxX;
-            state.sweepDirection = -1;
-          } else if (state.x <= minX) {
-            state.x = minX;
-            state.sweepDirection = 1;
-          }
+        // Smooth Auto-Ride along curve
+        if (state.isAutoRiding) {
+          state.x += state.rideDir * dt * 1.1;
+          if (state.x >= 3.2) { state.x = 3.2; state.rideDir = -1; }
+          if (state.x <= -3.2) { state.x = -3.2; state.rideDir = 1; }
         }
 
-        // Render all active views & update live math UI
+        // Update Confetti
+        for (let i = state.confetti.length - 1; i >= 0; i--) {
+          const c = state.confetti[i];
+          c.x += c.vx * dt;
+          c.y += c.vy * dt;
+          c.vy += 480 * dt;
+          c.life -= dt * 0.85;
+          if (c.life <= 0) state.confetti.splice(i, 1);
+        }
+
         renderMainCanvas();
-        renderDerivCanvas();
-        renderCarCanvas();
-        updateMathReadouts();
+        if (!document.getElementById('tracker-panel').classList.contains('hidden')) {
+          renderTrackerCanvas();
+        }
+        updateReadouts();
 
-        requestAnimationFrame(animateLoop);
+        requestAnimationFrame(animate);
       }
 
-      // Initialize on window load
       window.onload = function () {
-        resizeCanvases();
-        requestAnimationFrame(animateLoop);
+        resizeAllCanvases();
+        setStoryStep(1);
+        requestAnimationFrame(animate);
       };
     })();
   </script>
